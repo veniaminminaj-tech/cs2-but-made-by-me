@@ -268,7 +268,8 @@ function animate(t){
   const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
   const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
   if(keys.Space&&grounded){verticalVelocity=7.2;grounded=false;}
-  verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;}\n  const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
+  verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;}
+  const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
   const nz=THREE.MathUtils.clamp(playerZ+dz,-46,46);
   const blocked=(x,z)=>colliders.some(b=>x>b.x-b.hx-.55&&x<b.x+b.hx+.55&&z>b.z-b.hz-.55&&z<b.z+b.hz+.55);
   if(!blocked(nx,playerZ))playerX=nx;
