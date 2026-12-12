@@ -25,9 +25,52 @@ const sun = new THREE.DirectionalLight(0xffe5c2, 2.2);
 sun.position.set(-12, 24, 8); sun.castShadow = true; scene.add(sun);
 
 const mapObjects=[];
+function mat(color,roughness=.82,metalness=.05){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
+function addMesh(geometry,material,x,y,z,rx=0,ry=0,rz=0){
+ const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;scene.add(m);mapObjects.push(m);return m;
+}
 function block(x,y,z,w,h,d,color=0x68747a){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));
- m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);mapObjects.push(m);colliders.push({x,z,hx:w/2,hz:d/2});return m;
+ const m=addMesh(new THREE.BoxGeometry(w,h,d),mat(color),x,y+h/2,z);
+ colliders.push({x,z,hx:w/2,hz:d/2});return m;
+}
+function crate(x,z,size=2,color=0x806342){
+ block(x,0,z,size,size,size,color);
+ for(let y=.25;y<size;y+=.5)addMesh(new THREE.BoxGeometry(size+.025,.055,size+.025),mat(0x493b2e),x,y,z);
+ addMesh(new THREE.BoxGeometry(.12,size+.04,size+.04),mat(0x493b2e),x, size/2,z);
+}
+function barrel(x,z,color=0x52636a){
+ const metal=mat(color,.55,.45);
+ addMesh(new THREE.CylinderGeometry(.55,.55,1.35,12),metal,x,.68,z);
+ for(const y of [.25,1.05])addMesh(new THREE.TorusGeometry(.56,.045,6,12),mat(0x28343b,.45,.65),x,y,z,Math.PI/2,0,0);
+}
+function lamp(x,z){
+ addMesh(new THREE.CylinderGeometry(.07,.11,4,8),mat(0x29343d,.5,.55),x,2,z);
+ addMesh(new THREE.BoxGeometry(.65,.16,.3),mat(0x303b44,.4,.5),x,3.9,z);
+ const glow=mat(0xffd58a,.25,.1);glow.emissive=new THREE.Color(0xffa63d);glow.emissiveIntensity=.65;
+ addMesh(new THREE.BoxGeometry(.42,.08,.2),glow,x,3.78,z);
+}
+function container(x,z,color=0x426c75){
+ block(x,0,z,8,3.1,3,color);
+ for(let i=-3.5;i<=3.5;i+=.5)addMesh(new THREE.BoxGeometry(.07,2.95,3.04),mat(0x263d45,.65,.35),x+i,1.55,z);
+ for(const xx of [x-3.85,x+3.85])addMesh(new THREE.BoxGeometry(.16,3.2,3.15),mat(0x263d45,.5,.5),xx,1.55,z);
+}
+function character(teamColor){
+ const g=new THREE.Group(), armor=mat(teamColor,.7,.15), dark=mat(0x202a33,.8,.15), fabric=mat(0x38434a);
+ const part=(geo,ma,x,y,z)=>{const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ part(new THREE.BoxGeometry(.68,.82,.38),fabric,0,1.05,0);
+ part(new THREE.BoxGeometry(.78,.5,.43),armor,0,1.12,-.025);
+ part(new THREE.BoxGeometry(.22,.62,.25),dark,-.48,1.08,0);
+ part(new THREE.BoxGeometry(.22,.62,.25),dark,.48,1.08,0);
+ part(new THREE.BoxGeometry(.27,.72,.3),fabric,-.2,.38,0);
+ part(new THREE.BoxGeometry(.27,.72,.3),fabric,.2,.38,0);
+ part(new THREE.BoxGeometry(.3,.18,.38),dark,-.2,.08,-.02);
+ part(new THREE.BoxGeometry(.3,.18,.38),dark,.2,.08,-.02);
+ part(new THREE.SphereGeometry(.25,12,10),mat(0xc79b78),0,1.72,0);
+ part(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI/2),dark,0,1.82,0);
+ part(new THREE.BoxGeometry(.42,.14,.34),dark,0,1.55,-.015);
+ part(new THREE.BoxGeometry(.22,.38,.22),dark,0,1.05,.29);
+ part(new THREE.BoxGeometry(.13,.12,.06),mat(0xe0b56b),0,1.2,-.25);
+ scene.add(g);return g;
 }
 function buildMap(mapName){
  for(const obj of mapObjects)scene.remove(obj);mapObjects.length=0;colliders.length=0;
@@ -55,19 +98,43 @@ function buildMap(mapName){
   block(-23,0,0,5,4,18,0x56636a);block(23,0,0,5,4,18,0x56636a);
   block(0,0,-5,9,2.4,3,0x59666c);block(0,0,7,9,2.4,3,0x59666c);
  }
+ // Distinctive, low-poly environmental models for each arena.
+ if(mapName==="Harbor"){
+  for(let i=-1;i<=1;i++){container(i*15,-29,0x3d737b);container(i*15,29,0x8b6245);}
+  for(let i=-2;i<=2;i++){crate(i*8,-7,1.8,0x806344);barrel(i*8+3,7,0x344f5b);}
+  for(let x of [-42,42]){lamp(x,-10);lamp(x,10);}
+  block(0,0,-40,95,.5,3,0x263f49);block(0,0,40,95,.5,3,0x263f49);
+ }else if(mapName==="Neon Yard"){
+  for(let x=-2;x<=2;x++){block(x*17,0,-34,1,7,1,0x29283d);block(x*17,0,34,1,7,1,0x29283d);lamp(x*17,-33);lamp(x*17,33);}
+  for(let i=-1;i<=1;i++){crate(i*13,-7,2,0x55416d);crate(i*13,8,2,0x315e75);}
+  const sign=mat(0x8d55e9,.3,.1);sign.emissive=new THREE.Color(0x5c22b8);sign.emissiveIntensity=1;
+  addMesh(new THREE.BoxGeometry(9,1.1,.18),sign,0,5,-28);
+  for(let x of [-34,34])block(x,0,0,2,5,28,0x242b45);
+ }else if(mapName==="Old Town"){
+  for(let x=-2;x<=2;x++)for(let z=-1;z<=1;z++){
+   if((x+z)%2===0){const bx=x*16,bz=z*16;
+    block(bx,0,bz,8,4.2,8,0x8b806e);
+    for(let wx of [-2.4,2.4])for(let wy of [1.8,3.1])addMesh(new THREE.BoxGeometry(.85,.9,.08),mat(0x34434b),bx+wx,wy,bz-4.06);
+    addMesh(new THREE.BoxGeometry(8.5,.25,8.5),mat(0x51483f),bx,4.25,bz);
+   }
+  }
+  for(let x of [-35,35]){lamp(x,-30);lamp(x,30);}
+  crate(-8,-8,1.7,0x765638);barrel(9,8,0x59645e);
+ }else if(mapName==="Foundry"){
+  for(let x=-2;x<=2;x++){container(x*18,-31,0x555d63);container(x*18,31,0x444c52);}
+  for(let x of [-30,30]){block(x,0,0,2,7,30,0x343a3e);for(let z=-12;z<=12;z+=12)barrel(x+3,z,0x9a633e);}
+  for(let x=-2;x<=2;x++){addMesh(new THREE.CylinderGeometry(.22,.22,12,10),mat(0x8a4c32,.55,.5),x*13,6,-10);addMesh(new THREE.CylinderGeometry(.22,.22,12,10),mat(0x8a4c32,.55,.5),x*13,6,10);}
+  crate(-10,0,2,0x596166);crate(10,0,2,0x596166);
+ }else{
+  for(let x=-2;x<=2;x++){crate(x*17,-8,1.7,0x755b40);barrel(x*17,8,0x56666c);}
+  for(let x of [-38,38]){lamp(x,-27);lamp(x,27);}
+  for(let x=-2;x<=2;x++){block(x*18,0,-34,1,4,1,0x555e62);block(x*18,0,34,1,4,1,0x555e62);}
+  addMesh(new THREE.BoxGeometry(12,.35,3),mat(0x4b5358),0,2.8,-5);
+ }
 }
 buildMap("Dust District");
-const own = new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),new THREE.MeshStandardMaterial({color:0xd6a14c}));
-own.position.y=1;own.castShadow=true;scene.add(own);
-
-function makePlayer(color){
- const group=new THREE.Group();
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),new THREE.MeshStandardMaterial({color}));
- body.position.y=1;body.castShadow=true;group.add(body);
- const marker=new THREE.Mesh(new THREE.BoxGeometry(.15,.12,.55),new THREE.MeshStandardMaterial({color:0x202a32}));
- marker.position.set(0,1.2,-.42);group.add(marker);
- scene.add(group);return group;
-}
+const own=character(0xd6a14c);own.visible=false;
+function makePlayer(color){return character(color);}
 function updateRoster(players){
  const el=document.querySelector("#players");el.innerHTML="";
  players.forEach(p=>{const line=document.createElement("div");line.textContent=(p.team==="A"?"ALPHA":"BRAVO")+" · "+p.name+(p.id===myId?" (YOU)":"");el.append(line)});
@@ -110,7 +177,7 @@ let trainingScore=0, credits=500, weapon="Pulse Rifle";
 const targets=[];
 function addTrainingTarget(x,z){
  const g=new THREE.Group();
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,4,8),new THREE.MeshStandardMaterial({color:0x65b7a4}));
+ const torso=new THREE.Mesh(new THREE.BoxGeometry(.7,1.1,.45),new THREE.MeshStandardMaterial({color:0x65b7a4}));
  torso.position.y=1;g.add(torso);
  const plate=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshStandardMaterial({color:0xe6b45a,side:THREE.DoubleSide}));
  plate.position.set(0,1.45,-.35);g.add(plate);g.position.set(x,0,z);scene.add(g);targets.push(g);
