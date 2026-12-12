@@ -22,13 +22,13 @@ let mapCursor = 0;
 app.use(express.static(path.join(__dirname, "..", "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, service: "shadowline-arena" }));
 
-function roomFor(code) {
+function roomFor(code, selectedMap) {
   if (!rooms.has(code)) {
     rooms.set(code, {
       code,
       players: new Map(),
       settings: { friendlyFire: false, mode: "TDM", maxPlayers: MAX_PLAYERS },
-      map: MAPS[mapCursor++ % MAPS.length],
+      map: MAPS.includes(selectedMap) ? selectedMap : MAPS[mapCursor++ % MAPS.length],
       createdAt: Date.now()
     });
   }
@@ -81,6 +81,14 @@ io.on("connection", (socket) => {
   socket.on("join", ({ roomCode, name } = {}, reply = () => {}) => {
     const code = String(roomCode || "PUBLIC").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12) || "PUBLIC";
     addPlayer(socket, roomFor(code), name, reply);
+  });
+
+  socket.on("createRoom", ({ name, map } = {}, reply = () => {}) => {
+    let code;
+    do { code = "ROOM-" + Math.random().toString(36).slice(2, 7).toUpperCase(); }
+    while (rooms.has(code));
+    const selectedMap = MAPS.includes(map) ? map : MAPS[0];
+    addPlayer(socket, roomFor(code, selectedMap), name, reply);
   });
 
   socket.on("quickJoin", ({ name } = {}, reply = () => {}) => {
