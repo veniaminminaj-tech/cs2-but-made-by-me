@@ -15,8 +15,8 @@
     <h1>SHADOWLINE <span>ARENA</span></h1>
     <p class="muted">Enter an online room and play with your team.</p>
     <label>PLAYER NAME<input id="playerName" maxlength="16" value="Operator"></label>
-    <label>ROOM CODE<input id="roomCode" maxlength="12" value="PUBLIC"></label>
-    <button id="quickJoinButton">QUICK JOIN</button><button id="joinButton" class="secondary">JOIN BY ROOM CODE</button>
+    <label>ROOM CODE<input id="roomCode" maxlength="12" value="PUBLIC"></label><div class="skin-picker"><div class="skin-title">FREE OPERATOR SKINS</div><div class="skin-options"><button type="button" class="skin-option selected" data-skin="urban"><i class="skin-swatch urban"></i><span>URBAN</span><small>FREE</small></button><button type="button" class="skin-option" data-skin="arctic"><i class="skin-swatch arctic"></i><span>ARCTIC</span><small>FREE</small></button><button type="button" class="skin-option" data-skin="ember"><i class="skin-swatch ember"></i><span>EMBER</span><small>FREE</small></button></div></div>
+    <button id="quickJoinButton">QUICK JOIN</button><button id="joinButton" class="secondary">JOIN BY ROOM CODE</button><button id="bhopPracticeButton" class="practice-button">BHOP PRACTICE</button>
     <p id="error" class="error"></p>
     <p class="hint">WASD move · Mouse look · Esc unlock mouse</p>
   </main>
@@ -24,7 +24,7 @@
     <canvas id="scene"></canvas>
     <header class="hud">
       <strong>SHADOWLINE <span>ARENA</span></strong>
-      <div id="roomLabel">ROOM: —</div><div id="mapLabel">MAP: —</div>
+      <div id="roomLabel">ROOM: —</div><div id="mapLabel">MAP: —</div><div id="modeLabel">MODE: ONLINE</div>
       <div id="teamLabel">TEAM: —</div>
       <label class="toggle"><input id="friendlyFire" type="checkbox"> Friendly fire</label>
       <button id="cameraModeButton" class="small">VIEW: FIRST PERSON</button><button id="leaveButton" class="small">LEAVE</button>
@@ -41,7 +41,7 @@
       <div id="chatLog"></div>
       <input id="chatInput" maxlength="180" placeholder="Team chat…">
     </form>
-    <div class="game-tools"><span id="weaponLabel">Pulse Rifle</span><span id="scoreLabel">SCORE: 0</span><span>CREDITS: <b id="credits">500</b></span><button id="shopButton" class="small">SHOP [E]</button></div><section id="shopPanel" class="shop" hidden><h2>TRAINING SHOP</h2><p>Choose an arcade loadout.</p><button data-buy="Pulse Rifle" data-cost="0">Pulse Rifle · FREE</button><button data-buy="Hand Cannon" data-cost="150">Hand Cannon · 150</button><button data-buy="Arcade Charge" data-cost="200">Arcade Charge · 200</button><p id="shopMessage"></p><button id="closeShop" class="small">CLOSE</button></section><div class="bottom-hint">W A S D — MOVE &nbsp; • &nbsp; MOUSE — LOOK &nbsp; • &nbsp; V — SWITCH CAMERA &nbsp; • &nbsp; 4 — KNIFE &nbsp; • &nbsp; SPACE — BHOP</div>
+    <div class="game-tools"><span id="weaponLabel">Pulse Rifle</span><span id="scoreLabel">SCORE: 0</span><span id="speedLabel">SPEED: 0</span><span>CREDITS: <b id="credits">500</b></span><button id="shopButton" class="small">SHOP [E]</button></div><section id="shopPanel" class="shop" hidden><h2>TRAINING SHOP</h2><p>Choose an arcade loadout.</p><button data-buy="Pulse Rifle" data-cost="0">Pulse Rifle · FREE</button><button data-buy="Hand Cannon" data-cost="150">Hand Cannon · 150</button><button data-buy="Arcade Charge" data-cost="200">Arcade Charge · 200</button><p id="shopMessage"></p><button id="closeShop" class="small">CLOSE</button></section><div class="bottom-hint">W A S D — MOVE &nbsp; • &nbsp; MOUSE — LOOK &nbsp; • &nbsp; V — SWITCH CAMERA &nbsp; • &nbsp; 4 — KNIFE &nbsp; • &nbsp; SPACE — BHOP</div>
   </section>
 </body>
 </html>
