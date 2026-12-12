@@ -111,3 +111,52 @@ body{background:#090d13;color:#e8edf4;font-family:Inter,Segoe UI,Arial,sans-seri
 .lobby-footer b{color:#9ba8b7;font-weight:600}.lobby-footer i{color:#d49a42;font-style:normal;padding:0 4px}
 @media(max-width:900px){.lobby-shell{grid-template-columns:170px minmax(0,1fr)}.lobby-sidebar{padding:22px 12px}.hero-art{right:5%;opacity:.5}.setup-grid{grid-template-columns:1fr}.lobby-content{padding:20px 18px}}
 @media(max-width:650px){.lobby-shell{display:block}.lobby-sidebar{min-height:0;height:58px;flex-direction:row;align-items:center;padding:0 14px;border-right:0;border-bottom:1px solid #ffffff12}.brand-symbol{width:32px;height:32px;font-size:20px}.brand-mark{font-size:11px}.side-caption,.side-link,.sidebar-bottom{display:none}.lobby-topbar{height:48px;padding:0 14px}.topbar-right{gap:10px}.region-label{display:none}.profile-chip{padding-left:10px}.profile-avatar{width:27px;height:27px}.lobby-content{padding:13px 12px 20px}.hero-banner{min-height:190px;padding:22px 18px}.hero-art{right:-45px;width:190px;height:190px;opacity:.32}.ring-one{width:160px;height:160px}.ring-two{width:118px;height:118px}.art-core{width:56px;height:56px;font-size:35px}.hero-copy h1{font-size:34px}.hero-copy p{max-width:210px;font-size:10px}.hero-meta{gap:11px;font-size:7px}.hero-meta b{font-size:11px}.hero-tag{right:10px;top:9px}.section-heading{margin:19px 0 10px}.section-heading h2{font-size:15px}.section-note{display:none}.mode-grid{grid-template-columns:1fr;gap:8px}.mode-card{min-height:126px;padding:12px 14px}.mode-card h3{margin-top:7px}.mode-action{margin-top:10px;padding:9px 10px}.setup-grid{gap:8px;margin-top:9px}.setup-panel{padding:13px}.setup-fields{grid-template-columns:1fr;gap:10px}.setup-panel input,.setup-panel select{height:42px;font-size:14px}.join-code-button{height:42px}.skin-options{gap:5px}.setup-panel .skin-option{padding:8px 3px}.skin-swatch{width:36px;height:25px}.lobby-footer{flex-wrap:wrap;line-height:1.8}.lobby-footer span:last-child{display:none}}
+
+
+/* Cryzen-inspired lobby pass: immersive scene, compact navigation, vivid accent */
+:root{color-scheme:dark}
+body{background:#080d12}
+.lobby-shell{grid-template-columns:76px minmax(0,1fr);background:#080d12}
+.lobby-sidebar{align-items:center;padding:22px 9px;background:#080d12e8;border-right:1px solid #27343b}
+.brand-mark{justify-content:center}
+.brand-mark>span:last-child,.side-caption,.side-link:not(.active),.sidebar-bottom{display:none}
+.side-link.active{justify-content:center;width:48px;height:48px;margin-top:56px;padding:0;border:1px solid #8bd34a55;background:#8bd34a18;color:#a8ef69;font-size:0}
+.side-link.active .side-icon{font-size:20px;color:#a8ef69}
+.side-live{display:none}
+.lobby-main{position:relative;background:radial-gradient(ellipse at 57% 38%,#263a3a 0%,#17252a 24%,#0b141b 62%,#080d12 100%)}
+.lobby-main:before{content:"";position:fixed;inset:68px 0 0 76px;pointer-events:none;opacity:.26;background:linear-gradient(120deg,transparent 30%,#9bdc6b14 50%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 69px,#b8d4ce0b 70px 71px),repeating-linear-gradient(90deg,transparent 0 69px,#b8d4ce0b 70px 71px);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 90%,transparent)}
+.lobby-topbar{position:relative;z-index:2;background:#080e14b8;backdrop-filter:blur(12px);border-bottom-color:#b8d4ce20}
+.breadcrumb b,.hero-copy h1 span,.hero-meta b,.hero-tag b,.section-index{color:#a5e65d}
+.region-label i,.hero-kicker i,.online-indicator i{background:#9fe45b;box-shadow:0 0 11px #9fe45b}
+.lobby-content{position:relative;z-index:1;width:min(1440px,100%);padding-top:22px}
+.hero-banner{min-height:275px;padding:36px 42px;background:linear-gradient(110deg,#101c22eF 0%,#13252be0 44%,#152b2a9c 100%);border:1px solid #8ba89b3b;box-shadow:0 18px 55px #0005}
+.hero-banner:before{background:linear-gradient(90deg,#0c171eeF 0%,#0d1a20b8 42%,#0d1a2022 100%),repeating-linear-gradient(120deg,transparent 0 48px,#ffffff07 49px 50px)}
+.hero-copy h1{font-size:clamp(40px,5vw,64px);letter-spacing:1.5px}
+.hero-copy p{font-size:13px}
+.hero-art{right:16%;width:290px;height:290px;opacity:.95}
+.ring-one{width:250px;height:250px;border-color:#a5e65d55;box-shadow:0 0 80px #a5e65d12,inset 0 0 50px #a5e65d0c}
+.ring-two{width:180px;height:180px;border-color:#a5d5d055}
+.art-core{width:88px;height:88px;border-color:#a5e65d;background:linear-gradient(145deg,#a5e65d30,#14272a);color:#b6f27a;box-shadow:0 0 55px #a5e65d33}
+.art-cross{background:#a5e65d55}
+.section-heading{margin-top:22px}
+.section-heading h2{font-size:20px}
+.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mode-card{min-height:166px;padding:17px 18px;background:#0c171dd9;border:1px solid #9bb6aa38;box-shadow:0 12px 32px #0003;backdrop-filter:blur(10px)}
+.mode-card:hover{border-color:#a5e65d99;transform:translateY(-3px)}
+.featured-mode{background:linear-gradient(140deg,#1b3029e8,#0d1b20ed);border-color:#a5e65d99}
+.mode-icon{background:#a5e65d18;border-color:#a5e65d55;color:#b5f27a}
+.mode-status{color:#9fe45b}
+.mode-card h3{font-size:14px}
+.mode-action{background:#1b3033;border-color:#46605a;color:#e9f2ec}
+.mode-action:hover{background:#29433d}
+.featured-mode .mode-action{background:#a5e65d;border-color:#b8f77c;color:#10180e}
+.featured-mode .mode-action:hover{background:#b9f27b}
+.setup-panel{background:#0b151bdc;border-color:#9bb6aa38;box-shadow:0 12px 32px #0003;backdrop-filter:blur(10px)}
+.setup-panel input,.setup-panel select{background:#071016;border-color:#344a4b}
+.setup-panel input:focus,.setup-panel select:focus{border-color:#a5e65d}
+.join-code-button{background:#1b3033;border-color:#46605a}
+.setup-panel .skin-option.selected{border-color:#a5e65d;background:#1a2b23;box-shadow:inset 0 0 0 1px #a5e65d25}
+.setup-panel .skin-option:hover{border-color:#a5e65d}
+.lobby-footer{border-top-color:#9bb6aa25}
+@media(max-width:900px){.lobby-shell{grid-template-columns:62px minmax(0,1fr)}.lobby-sidebar{padding:18px 6px}.side-link.active{margin-top:48px}.lobby-main:before{left:62px}.hero-art{right:2%;opacity:.65}}
+@media(max-width:650px){.lobby-shell{display:block}.lobby-sidebar{height:48px;min-height:48px;justify-content:flex-start;padding:0 12px}.brand-mark{justify-content:flex-start}.brand-mark>span:last-child{display:flex}.side-link.active{display:none}.lobby-main:before{inset:48px 0 0}.lobby-topbar{height:42px}.lobby-content{padding:10px 10px 18px}.hero-banner{min-height:185px;padding:20px 16px}.hero-copy h1{font-size:34px}.hero-art{right:-52px;width:190px;height:190px;opacity:.35}.ring-one{width:165px;height:165px}.ring-two{width:120px;height:120px}.art-core{width:58px;height:58px;font-size:34px}.mode-grid{grid-template-columns:1fr;gap:8px}.mode-card{min-height:122px}.setup-grid{grid-template-columns:1fr}.setup-fields{grid-template-columns:1fr}.lobby-footer{font-size:7px}}
