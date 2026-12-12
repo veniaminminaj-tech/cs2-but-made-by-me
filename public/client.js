@@ -8,6 +8,7 @@ const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
 const remote = new Map();
+const colliders = [];
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -28,7 +29,7 @@ floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
 const grid = new THREE.GridHelper(100,50,0x879196,0x707b80); grid.position.y=.015; scene.add(grid);
 function block(x,y,z,w,h,d,color=0x68747a){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));
- m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+ m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);colliders.push({x,z,hx:w/2,hz:d/2});return m;
 }
 for(let i=-2;i<=2;i++){block(i*12,0,-18,7,3,5,0x707b7f);block(i*12,0,18,7,3,5,0x707b7f)}
 block(-23,0,0,5,4,18,0x56636a);block(23,0,0,5,4,18,0x56636a);
@@ -86,10 +87,13 @@ function animate(t){
   const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   const side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
   const speed=7*dt;
-  camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
-  camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-46,46);
-  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-46,46);
+  const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
+  const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
+  const nx=THREE.MathUtils.clamp(camera.position.x+dx,-46,46);
+  const nz=THREE.MathUtils.clamp(camera.position.z+dz,-46,46);
+  const blocked=(x,z)=>colliders.some(b=>x>b.x-b.hx-.55&&x<b.x+b.hx+.55&&z>b.z-b.hz-.55&&z<b.z+b.hz+.55);
+  if(!blocked(nx,camera.position.z))camera.position.x=nx;
+  if(!blocked(camera.position.x,nz))camera.position.z=nz;
   camera.position.y=1.7;
   camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);
   own.position.set(camera.position.x,0,camera.position.z);own.visible=false;
