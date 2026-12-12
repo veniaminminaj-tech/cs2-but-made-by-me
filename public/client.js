@@ -7,6 +7,7 @@ const errorBox = document.querySelector("#error");
 const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
+let playerX = 0, playerZ = 12, cameraMode = "first";
 const remote = new Map();
 const colliders = [];
 
@@ -160,7 +161,7 @@ function joinMatch(quick){
  errorBox.textContent="Connecting…";
  socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},result=>{
   if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
-  joined=true;myId=result.id;roomCode=result.roomCode;buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
+  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
   document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
  });
 }
@@ -168,7 +169,11 @@ document.querySelector("#leaveButton").addEventListener("click",()=>location.rel
 document.querySelector("#friendlyFire").addEventListener("change",e=>socket.emit("setFriendlyFire",e.target.checked));
 document.querySelector("#chatForm").addEventListener("submit",e=>{e.preventDefault();const input=document.querySelector("#chatInput");if(input.value.trim())socket.emit("chat",{text:input.value});input.value=""});
 
-canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
+const cameraModeButton=document.querySelector("#cameraModeButton");
+function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";if(mode==="third")document.exitPointerLock?.();}
+cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
+document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first")});
+canvas.addEventListener("click",()=>{if(joined&&cameraMode==="first")canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
 document.addEventListener("keydown",e=>{keys[e.code]=true});
 document.addEventListener("keyup",e=>{keys[e.code]=false});
@@ -226,15 +231,15 @@ function animate(t){
   const speed=7*dt;
   const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
   const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-  const nx=THREE.MathUtils.clamp(camera.position.x+dx,-46,46);
-  const nz=THREE.MathUtils.clamp(camera.position.z+dz,-46,46);
+  const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
+  const nz=THREE.MathUtils.clamp(playerZ+dz,-46,46);
   const blocked=(x,z)=>colliders.some(b=>x>b.x-b.hx-.55&&x<b.x+b.hx+.55&&z>b.z-b.hz-.55&&z<b.z+b.hz+.55);
-  if(!blocked(nx,camera.position.z))camera.position.x=nx;
-  if(!blocked(camera.position.x,nz))camera.position.z=nz;
-  camera.position.y=1.7;
-  camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);
-  own.position.set(camera.position.x,0,camera.position.z);own.visible=false;
-  if(t-lastSend>50){socket.emit("move",{x:camera.position.x,z:camera.position.z,yaw});lastSend=t}
+  if(!blocked(nx,playerZ))playerX=nx;
+  if(!blocked(playerX,nz))playerZ=nz;
+  own.position.set(playerX,0,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
+  if(cameraMode==="first"){camera.position.set(playerX,1.7,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
+  else{const target=new THREE.Vector3(playerX,1.35,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
+  if(t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}
  }
  renderer.render(scene,camera);
 }
