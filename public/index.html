@@ -16,7 +16,7 @@
     <p class="muted">Enter an online room and play with your team.</p>
     <label>PLAYER NAME<input id="playerName" maxlength="16" value="Operator"></label>
     <label>ROOM CODE<input id="roomCode" maxlength="12" value="PUBLIC"></label>
-    <button id="joinButton">JOIN MATCH</button>
+    <button id="quickJoinButton">⚡ QUICK JOIN</button><button id="joinButton" class="secondary">JOIN BY ROOM CODE</button>
     <p id="error" class="error"></p>
     <p class="hint">WASD move · Mouse look · Esc unlock mouse</p>
   </main>
@@ -24,7 +24,7 @@
     <canvas id="scene"></canvas>
     <header class="hud">
       <strong>SHADOWLINE <span>ARENA</span></strong>
-      <div id="roomLabel">ROOM: —</div>
+      <div id="roomLabel">ROOM: —</div><div id="mapLabel">MAP: —</div>
       <div id="teamLabel">TEAM: —</div>
       <label class="toggle"><input id="friendlyFire" type="checkbox"> Friendly fire</label>
       <button id="leaveButton" class="small">LEAVE</button>
