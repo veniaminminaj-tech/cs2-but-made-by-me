@@ -31,7 +31,7 @@ vmBox(.19,.16,.3,gloveMat,-.43,-.38,-.62,.22);
 vmBox(.2,.07,.08,gloveTrim,-.43,-.31,-.57,.22);
 const rightGlove=vmBox(.2,.16,.3,gloveMat,.42,-.39,-.62,-.18);
 vmBox(.21,.07,.08,gloveTrim,.42,-.32,-.57,-.18);
-const knifeGroup=new THREE.Group();viewModel.add(knifeGroup);
+let firstPersonItem=makeHeldModel("Pulse Rifle");firstPersonItem.position.set(.43,-.34,-.72);viewModel.add(firstPersonItem);\nconst knifeGroup=new THREE.Group();viewModel.add(knifeGroup);
 const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.13),handleMat);knifeHandle.position.set(.48,-.35,-.72);knifeHandle.rotation.z=-.22;knifeGroup.add(knifeHandle);
 const guard=new THREE.Mesh(new THREE.BoxGeometry(.27,.055,.13),gloveTrim);guard.position.set(.48,-.16,-.72);guard.rotation.z=-.22;knifeGroup.add(guard);
 const blade=new THREE.Mesh(new THREE.BufferGeometry(),bladeMat);
@@ -73,22 +73,37 @@ function container(x,z,color=0x426c75){
  for(let i=-3.5;i<=3.5;i+=.5)addMesh(new THREE.BoxGeometry(.07,2.95,3.04),mat(0x263d45,.65,.35),x+i,1.55,z);
  for(const xx of [x-3.85,x+3.85])addMesh(new THREE.BoxGeometry(.16,3.2,3.15),mat(0x263d45,.5,.5),xx,1.55,z);
 }
+function makeHeldModel(kind="Pulse Rifle"){
+ const g=new THREE.Group(),body=mat(kind==="Hand Cannon"?0x8b6548:0x26343d,.48,.55),dark=mat(0x111a20,.55,.25),accent=mat(0xd3a34d,.42,.45),glow=mat(0x48c9d4,.25,.65);
+ const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o)};
+ const cyl=(r,len,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);g.add(o)};
+ if(kind==="TACTICAL KNIFE"){
+  box(.12,.34,.12,dark,0,-.12,0);box(.26,.045,.12,accent,0,.07,0);
+  const blade=new THREE.Mesh(new THREE.ConeGeometry(.095,.62,5),mat(0xb9c8d2,.22,.85));blade.rotation.x=-Math.PI/2;blade.position.set(0,.39,0);g.add(blade);
+ }else if(kind==="Hand Cannon"){
+  box(.24,.25,.34,body,0,0,0);box(.12,.28,.16,dark,0,-.23,.04);cyl(.055,.42,dark,0,.08,-.32);box(.27,.08,.13,accent,0,.15,-.04);box(.07,.06,.08,glow,0,.04,-.12);
+ }else{
+  box(.3,.2,.66,body,0,0,0);box(.14,.22,.25,dark,0,-.2,.1);box(.12,.28,.2,dark,0,-.2,-.05);cyl(.065,.58,dark,0,.04,-.57);box(.36,.08,.28,dark,0,.13,-.12);box(.07,.07,.08,glow,0,.12,-.27);box(.08,.08,.22,accent,-.12,-.02,.18);
+ }
+ return g;
+}
 function character(teamColor){
- const g=new THREE.Group(), armor=mat(teamColor,.7,.15), dark=mat(0x202a33,.8,.15), fabric=mat(0x38434a);
- const part=(geo,ma,x,y,z)=>{const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- part(new THREE.BoxGeometry(.68,.82,.38),fabric,0,1.05,0);
- part(new THREE.BoxGeometry(.78,.5,.43),armor,0,1.12,-.025);
- part(new THREE.BoxGeometry(.22,.62,.25),dark,-.48,1.08,0);
- part(new THREE.BoxGeometry(.22,.62,.25),dark,.48,1.08,0);
- part(new THREE.BoxGeometry(.27,.72,.3),fabric,-.2,.38,0);
- part(new THREE.BoxGeometry(.27,.72,.3),fabric,.2,.38,0);
- part(new THREE.BoxGeometry(.3,.18,.38),dark,-.2,.08,-.02);
- part(new THREE.BoxGeometry(.3,.18,.38),dark,.2,.08,-.02);
- part(new THREE.SphereGeometry(.25,12,10),mat(0xc79b78),0,1.72,0);
- part(new THREE.SphereGeometry(.29,12,8,0,Math.PI*2,0,Math.PI/2),dark,0,1.82,0);
- part(new THREE.BoxGeometry(.42,.14,.34),dark,0,1.55,-.015);
- part(new THREE.BoxGeometry(.22,.38,.22),dark,0,1.05,.29);
- part(new THREE.BoxGeometry(.13,.12,.06),mat(0xe0b56b),0,1.2,-.25);
+ const g=new THREE.Group(),armor=mat(teamColor,.58,.22),dark=mat(0x18232c,.72,.18),fabric=mat(0x34434a),trim=mat(0xb58b4e,.55,.35);
+ const part=(geo,ma,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,ma);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ part(new THREE.BoxGeometry(.62,.76,.34),fabric,0,1.08,0);
+ part(new THREE.BoxGeometry(.72,.48,.4),armor,0,1.18,-.045);
+ part(new THREE.BoxGeometry(.52,.12,.42),dark,0,1.43,-.03);
+ part(new THREE.BoxGeometry(.18,.62,.22),dark,-.47,1.08,0,0,0,-.08);
+ part(new THREE.BoxGeometry(.18,.62,.22),dark,.47,1.08,0,0,0,.08);
+ part(new THREE.SphereGeometry(.16,10,8),armor,-.48,1.38,0);part(new THREE.SphereGeometry(.16,10,8),armor,.48,1.38,0);
+ part(new THREE.BoxGeometry(.22,.64,.24),fabric,-.2,.42,0);part(new THREE.BoxGeometry(.22,.64,.24),fabric,.2,.42,0);
+ part(new THREE.BoxGeometry(.29,.18,.38),dark,-.2,.09,-.025);part(new THREE.BoxGeometry(.29,.18,.38),dark,.2,.09,-.025);
+ part(new THREE.SphereGeometry(.22,14,12),mat(0xc79b78),0,1.72,0);
+ part(new THREE.SphereGeometry(.27,14,10,0,Math.PI*2,0,Math.PI/2),dark,0,1.82,0);
+ part(new THREE.BoxGeometry(.43,.12,.32),dark,0,1.56,-.04);part(new THREE.BoxGeometry(.3,.42,.18),dark,0,1.08,.25);
+ part(new THREE.BoxGeometry(.34,.08,.08),trim,0,1.23,-.25);part(new THREE.BoxGeometry(.12,.22,.08),trim,-.23,1.15,-.24);part(new THREE.BoxGeometry(.12,.22,.08),trim,.23,1.15,-.24);
+ const mount=new THREE.Group();mount.position.set(.47,1.13,-.18);g.add(mount);g.weaponMount=mount;
+ const item=makeHeldModel("Pulse Rifle");item.position.set(0,-.02,-.28);item.rotation.set(.08,-.08,-.12);mount.add(item);
  scene.add(g);return g;
 }
 function buildMap(mapName){
@@ -189,7 +204,14 @@ document.querySelector("#chatForm").addEventListener("submit",e=>{e.preventDefau
 
 const cameraModeButton=document.querySelector("#cameraModeButton");
 function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";viewModel.visible=mode==="first";if(mode==="third")document.exitPointerLock?.();}
-function equipKnife(on){knifeEquipped=on;knifeGroup.visible=on;document.querySelector("#weaponLabel").textContent=on?"TACTICAL KNIFE":weapon;}
+function equipKnife(on){knifeEquipped=on;knifeGroup.visible=on;document.querySelector("#weaponLabel").textContent=on?"TACTICAL KNIFE":weapon;refreshHeldItems();}
+function refreshHeldItems(){
+ const kind=knifeEquipped?"TACTICAL KNIFE":weapon;
+ if(firstPersonItem?.parent)firstPersonItem.parent.remove(firstPersonItem);
+ firstPersonItem=makeHeldModel(kind);firstPersonItem.position.set(.43,-.34,-.72);viewModel.add(firstPersonItem);
+ const all=[own,...remote.values()];
+ for(const player of all){if(!player?.weaponMount)continue;while(player.weaponMount.children.length)player.weaponMount.remove(player.weaponMount.children[0]);const item=makeHeldModel(player===own?kind:"Pulse Rifle");item.position.set(0,-.02,-.28);item.rotation.set(.08,-.08,-.12);player.weaponMount.add(item);}
+}
 cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileCameraButton").addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileShopButton").addEventListener("click",showShop);
@@ -233,7 +255,7 @@ document.querySelector("#closeShop").addEventListener("click",hideShop);
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
  const cost=Number(b.dataset.cost), item=b.dataset.buy;
  if(credits<cost){document.querySelector("#shopMessage").textContent="Not enough credits";return}
- credits-=cost;weapon=item;
+ credits-=cost;weapon=item;knifeEquipped=false;refreshHeldItems();
  document.querySelector("#credits").textContent=credits;
  document.querySelector("#shopMessage").textContent=item+" equipped!";
  document.querySelector("#weaponLabel").textContent=weapon;
@@ -242,7 +264,7 @@ document.addEventListener("keydown",e=>{
  if(e.code==="KeyE"&&joined&&camera.position.distanceTo(new THREE.Vector3(0,1.7,27))<6)showShop();
  if(e.code==="Escape")hideShop();
  if(["Digit1","Digit2","Digit3"].includes(e.code)){
-  weapon=["Pulse Rifle","Hand Cannon","Arcade Charge"][Number(e.code.slice(-1))-1];knifeEquipped=false;knifeGroup.visible=false;
+  weapon=["Pulse Rifle","Hand Cannon","Arcade Charge"][Number(e.code.slice(-1))-1];knifeEquipped=false;knifeGroup.visible=false;refreshHeldItems();
   document.querySelector("#weaponLabel").textContent=weapon;
  }
 });
