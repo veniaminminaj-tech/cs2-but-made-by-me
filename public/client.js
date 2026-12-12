@@ -8,6 +8,7 @@ const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
 let playerX = 0, playerZ = 12, cameraMode = "first";
+let playerY=0, verticalVelocity=0, grounded=true, bhopEnabled=true, knifeEquipped=false;
 const isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const remote = new Map();
 const colliders = [];
@@ -22,6 +23,22 @@ scene.background = new THREE.Color(0x8c9aa6);
 scene.fog = new THREE.Fog(0x8c9aa6, 35, 100);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, .1, 150);
 camera.position.set(0, 1.7, 12);
+const viewModel=new THREE.Group();camera.add(viewModel);
+const gloveMat=mat(0x263c4b,.9,0.05), gloveTrim=mat(0xd49a42,.65,.15), bladeMat=mat(0xb8c5ce,.28,.8), handleMat=mat(0x252d35,.8,.15);
+function vmBox(w,h,d,ma,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ma);m.position.set(x,y,z);m.rotation.z=rz;viewModel.add(m);return m;}
+const leftGlove=new THREE.Group();viewModel.add(leftGlove);
+vmBox(.19,.16,.3,gloveMat,-.43,-.38,-.62,.22);
+vmBox(.2,.07,.08,gloveTrim,-.43,-.31,-.57,.22);
+const rightGlove=vmBox(.2,.16,.3,gloveMat,.42,-.39,-.62,-.18);
+vmBox(.21,.07,.08,gloveTrim,.42,-.32,-.57,-.18);
+const knifeGroup=new THREE.Group();viewModel.add(knifeGroup);
+const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.13),handleMat);knifeHandle.position.set(.48,-.35,-.72);knifeHandle.rotation.z=-.22;knifeGroup.add(knifeHandle);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.27,.055,.13),gloveTrim);guard.position.set(.48,-.16,-.72);guard.rotation.z=-.22;knifeGroup.add(guard);
+const blade=new THREE.Mesh(new THREE.BufferGeometry(),bladeMat);
+const bladeShape=new THREE.Shape();bladeShape.moveTo(-.07,0);bladeShape.lineTo(.07,0);bladeShape.lineTo(.055,.48);bladeShape.lineTo(0,.65);bladeShape.lineTo(-.055,.48);bladeShape.closePath();
+blade.geometry=new THREE.ExtrudeGeometry(bladeShape,{depth:.035,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1});
+blade.position.set(.48,-.13,-.72);blade.rotation.z=-.22;knifeGroup.add(blade);
+knifeGroup.visible=false;
 scene.add(new THREE.HemisphereLight(0xdce8f2, 0x414b54, 2));
 const sun = new THREE.DirectionalLight(0xffe5c2, 2.2);
 sun.position.set(-12, 24, 8); sun.castShadow = true; scene.add(sun);
@@ -171,11 +188,12 @@ document.querySelector("#friendlyFire").addEventListener("change",e=>socket.emit
 document.querySelector("#chatForm").addEventListener("submit",e=>{e.preventDefault();const input=document.querySelector("#chatInput");if(input.value.trim())socket.emit("chat",{text:input.value});input.value=""});
 
 const cameraModeButton=document.querySelector("#cameraModeButton");
-function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";if(mode==="third")document.exitPointerLock?.();}
+function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";viewModel.visible=mode==="first";if(mode==="third")document.exitPointerLock?.();}
+function equipKnife(on){knifeEquipped=on;knifeGroup.visible=on;document.querySelector("#weaponLabel").textContent=on?"TACTICAL KNIFE":weapon;}
 cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileCameraButton").addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileShopButton").addEventListener("click",showShop);
-document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first")});
+document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first");if(e.code==="Digit4"&&joined)equipKnife(!knifeEquipped);if(e.code==="Space"&&joined)e.preventDefault()});
 canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
 document.addEventListener("keydown",e=>{keys[e.code]=true});
@@ -224,7 +242,7 @@ document.addEventListener("keydown",e=>{
  if(e.code==="KeyE"&&joined&&camera.position.distanceTo(new THREE.Vector3(0,1.7,27))<6)showShop();
  if(e.code==="Escape")hideShop();
  if(["Digit1","Digit2","Digit3"].includes(e.code)){
-  weapon=["Pulse Rifle","Hand Cannon","Arcade Charge"][Number(e.code.slice(-1))-1];
+  weapon=["Pulse Rifle","Hand Cannon","Arcade Charge"][Number(e.code.slice(-1))-1];knifeEquipped=false;knifeGroup.visible=false;
   document.querySelector("#weaponLabel").textContent=weapon;
  }
 });
@@ -246,17 +264,17 @@ function animate(t){
  if(joined){
   const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   const side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-  const speed=7*dt;
+  const speed=(grounded?7:8.5)*dt;
   const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
   const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-  const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
+  if(keys.Space&&grounded){verticalVelocity=7.2;grounded=false;}\n  verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;}\n  const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
   const nz=THREE.MathUtils.clamp(playerZ+dz,-46,46);
   const blocked=(x,z)=>colliders.some(b=>x>b.x-b.hx-.55&&x<b.x+b.hx+.55&&z>b.z-b.hz-.55&&z<b.z+b.hz+.55);
   if(!blocked(nx,playerZ))playerX=nx;
   if(!blocked(playerX,nz))playerZ=nz;
-  own.position.set(playerX,0,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
-  if(cameraMode==="first"){camera.position.set(playerX,1.7,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
-  else{const target=new THREE.Vector3(playerX,1.35,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
+  own.position.set(playerX,playerY,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
+  if(cameraMode==="first"){camera.position.set(playerX,1.7+playerY,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
+  else{const target=new THREE.Vector3(playerX,1.35+playerY,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25+playerY,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
   if(t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}
  }
  renderer.render(scene,camera);
