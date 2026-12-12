@@ -229,7 +229,7 @@ document.querySelector("#mobileShopButton").addEventListener("click",showShop);
 document.querySelector("#mobileItemButton").addEventListener("click",()=>{if(joined)equipKnife(!knifeEquipped)});
 document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first");if(e.code==="Digit4"&&joined)equipKnife(!knifeEquipped);if(e.code==="Space"&&joined)e.preventDefault()});
 canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
-document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
+document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*(lookSensitivity/3);pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*(lookSensitivity/3)))}});
 document.addEventListener("keydown",e=>{keys[e.code]=true});
 document.addEventListener("keyup",e=>{keys[e.code]=false});
 const mobileControls=document.querySelector("#mobileControls");
@@ -242,9 +242,21 @@ document.querySelectorAll("[data-move]").forEach(button=>{
  button.addEventListener("pointerdown",down);button.addEventListener("pointerup",up);
  button.addEventListener("pointercancel",up);button.addEventListener("lostpointercapture",up);
 });
-let lookTouch=null;
+const moveJoystick=document.querySelector("#moveJoystick"),joystickThumb=document.querySelector("#joystickThumb");
+if(moveJoystick&&joystickThumb){
+ let stickPointer=null;
+ const updateStick=e=>{const r=moveJoystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,limit=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit;}moveStickX=dx/limit;moveStickY=dy/limit;joystickThumb.style.transform=`translate(${dx}px, ${dy}px)`;};
+ const releaseStick=e=>{if(stickPointer!==e.pointerId)return;stickPointer=null;moveStickX=0;moveStickY=0;joystickThumb.style.transform="translate(0, 0)";};
+ moveJoystick.addEventListener("pointerdown",e=>{e.preventDefault();stickPointer=e.pointerId;moveJoystick.setPointerCapture(e.pointerId);updateStick(e)});
+ moveJoystick.addEventListener("pointermove",e=>{if(stickPointer===e.pointerId){e.preventDefault();updateStick(e)}});
+ moveJoystick.addEventListener("pointerup",releaseStick);moveJoystick.addEventListener("pointercancel",releaseStick);moveJoystick.addEventListener("lostpointercapture",releaseStick);
+}
+let lookTouch=null,moveStickX=0,moveStickY=0,lookSensitivity=.006;
+const sensitivityInput=document.querySelector("#lookSensitivity");
+const sensitivityValue=document.querySelector("#sensitivityValue");
+if(sensitivityInput){sensitivityInput.addEventListener("input",()=>{lookSensitivity=Number(sensitivityInput.value)*.0001;sensitivityValue.textContent=sensitivityInput.value+"%";});}
 canvas.addEventListener("pointerdown",e=>{if(isMobile&&joined&&e.pointerType==="touch"&&!e.target.closest("button")){lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)}});
-canvas.addEventListener("pointermove",e=>{if(!lookTouch||e.pointerId!==lookTouch.id)return;const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;lookTouch.x=e.clientX;lookTouch.y=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.0,Math.min(1.0,pitch-dy*.006))});
+canvas.addEventListener("pointermove",e=>{if(!lookTouch||e.pointerId!==lookTouch.id)return;const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;lookTouch.x=e.clientX;lookTouch.y=e.clientY;yaw-=dx*lookSensitivity;pitch=Math.max(-1.0,Math.min(1.0,pitch-dy*lookSensitivity))});
 const stopLook=()=>{lookTouch=null};
 canvas.addEventListener("pointerup",stopLook);canvas.addEventListener("pointercancel",stopLook);
 
@@ -315,8 +327,8 @@ function animate(t){
  requestAnimationFrame(animate);
  const dt=Math.min(.05,(t-(animate.last||t))/1000);animate.last=t;
  if(joined){
-  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
-  const side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveStickY;
+  const side=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveStickX;
   const inputLength=Math.hypot(forward,side)||1;
   const moveX=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)/inputLength;
   const moveZ=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)/inputLength;
