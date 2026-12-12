@@ -8,7 +8,7 @@ const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
 let playerX = 0, playerZ = 12, cameraMode = "first";
-let playerY=0, verticalVelocity=0, grounded=true, bhopEnabled=true, knifeEquipped=false;
+let playerY=0, verticalVelocity=0, grounded=true, bhopEnabled=true, knifeEquipped=false;\nlet selectedSkin="urban",bhopPractice=false,practiceStart=0,practiceJumps=0,practiceSpeed=0;
 const isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const remote = new Map();
 const colliders = [];
@@ -169,6 +169,9 @@ function buildMap(mapName){
 }
 buildMap("Dust District");
 const own=character(0xd6a14c);own.visible=false;
+const SKINS={urban:{armor:0xc18a43,fabric:0x34434a,trim:0xd8b36b},arctic:{armor:0x8fc5d8,fabric:0xd5e0e5,trim:0x5a8ea5},ember:{armor:0xc84f35,fabric:0x38252b,trim:0xe6a04d}};
+function applySelectedSkin(){const skin=SKINS[selectedSkin];if(!skin||!own.skinMaterials)return;own.skinMaterials.armor.color.setHex(skin.armor);own.skinMaterials.fabric.color.setHex(skin.fabric);own.skinMaterials.trim.color.setHex(skin.trim);}
+document.querySelectorAll("[data-skin]").forEach(button=>button.addEventListener("click",()=>{selectedSkin=button.dataset.skin;document.querySelectorAll("[data-skin]").forEach(b=>b.classList.toggle("selected",b===button));applySelectedSkin();}));
 function makePlayer(color){return character(color);}
 function updateRoster(players){
  const el=document.querySelector("#players");el.innerHTML="";
@@ -195,7 +198,7 @@ function joinMatch(quick){
  errorBox.textContent="Connecting…";
  socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},result=>{
   if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
-  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode(isMobile?"third":"first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
+  joined=true;bhopPractice=false;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode(isMobile?"third":"first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);applySelectedSkin();document.querySelector("#modeLabel").textContent="MODE: ONLINE";document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
   document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
  });
 }
@@ -238,7 +241,7 @@ canvas.addEventListener("pointermove",e=>{if(!lookTouch||e.pointerId!==lookTouch
 const stopLook=()=>{lookTouch=null};
 canvas.addEventListener("pointerup",stopLook);canvas.addEventListener("pointercancel",stopLook);
 
-let trainingScore=0, credits=500, weapon="Pulse Rifle";
+let trainingScore=0, credits=500, weapon="Pulse Rifle";\nlet horizontalVelocity=new THREE.Vector3();
 const targets=[];
 function addTrainingTarget(x,z){
  const g=new THREE.Group();
@@ -249,7 +252,24 @@ function addTrainingTarget(x,z){
 }
 
 
-const shopPanel=document.querySelector("#shopPanel");
+function startBhopPractice(){
+ joined=true;bhopPractice=true;myId=null;roomCode="BHOP";playerX=0;playerZ=30;playerY=0;verticalVelocity=0;grounded=true;horizontalVelocity.set(0,0,0);practiceJumps=0;practiceStart=performance.now();
+ for(const obj of mapObjects)scene.remove(obj);mapObjects.length=0;colliders.length=0;
+ scene.background=new THREE.Color(0x101c2b);scene.fog=new THREE.Fog(0x101c2b,55,150);
+ const floor=addMesh(new THREE.PlaneGeometry(150,150),mat(0x263642,.95),0,-.04,0,-Math.PI/2);
+ const stripe=(z,color)=>addMesh(new THREE.BoxGeometry(16,.06,.22),mat(color,.5,.2),0,.03,z);
+ for(let z=24;z>=-100;z-=8)stripe(z,z%16===0?0x45b8c7:0x647b87);
+ for(let i=0;i<8;i++){const z=12-i*13;addMesh(new THREE.BoxGeometry(5,.14,1.1),mat(i%2?0xd49a42:0x4b9baa),0,.08,z);}
+ for(const x of [-8,8]){addMesh(new THREE.BoxGeometry(.25,3,120),mat(0x344c59),x,1.5,-35);}
+ own.visible=true;own.position.set(0,0,30);own.rotation.y=0;setCameraMode(isMobile?"third":"first");
+ document.querySelector("#menu").hidden=true;game.hidden=false;
+ document.querySelector("#roomLabel").textContent="ROOM: SOLO";document.querySelector("#mapLabel").textContent="MAP: BHOP COURSE";document.querySelector("#modeLabel").textContent="MODE: BHOP PRACTICE";
+ document.querySelector("#teamLabel").textContent="SOLO";document.querySelector("#players").textContent="Practice run";
+ document.querySelector("#scoreLabel").textContent="JUMPS: 0";document.querySelector("#weaponLabel").textContent="BHOP";document.querySelector("#speedLabel").textContent="SPEED: 0";
+ document.querySelector("#friendlyFire").parentElement.hidden=true;document.querySelector("#shopButton").hidden=true;document.querySelector("#chatForm").hidden=true;
+}
+document.querySelector("#bhopPracticeButton").addEventListener("click",startBhopPractice);
+\nconst shopPanel=document.querySelector("#shopPanel");
 function showShop(){shopPanel.hidden=false;document.exitPointerLock?.()}
 function hideShop(){shopPanel.hidden=true}
 document.querySelector("#shopButton").addEventListener("click",showShop);
@@ -292,7 +312,7 @@ function animate(t){
   const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
   const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
   if(keys.Space&&grounded){verticalVelocity=7.2;grounded=false;}
-  verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;}
+  verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;if(bhopPractice&&practiceSpeed>3){horizontalVelocity.multiplyScalar(1.08);}}
   const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
   const nz=THREE.MathUtils.clamp(playerZ+dz,-46,46);
   const blocked=(x,z)=>colliders.some(b=>x>b.x-b.hx-.55&&x<b.x+b.hx+.55&&z>b.z-b.hz-.55&&z<b.z+b.hz+.55);
@@ -301,7 +321,7 @@ function animate(t){
   own.position.set(playerX,playerY,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
   if(cameraMode==="first"){camera.position.set(playerX,1.7+playerY,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
   else{const target=new THREE.Vector3(playerX,1.35+playerY,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25+playerY,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
-  if(t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}
+  if(!bhopPractice&&t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}\n   if(bhopPractice){document.querySelector("#speedLabel").textContent="SPEED: "+Math.round(practiceSpeed*10)/10;document.querySelector("#roomLabel").textContent="TIME: "+((performance.now()-practiceStart)/1000).toFixed(1)+"s";}
  }
  renderer.render(scene,camera);
 }
