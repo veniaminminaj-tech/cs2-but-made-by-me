@@ -162,7 +162,7 @@ function joinMatch(quick){
  errorBox.textContent="Connecting…";
  socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},result=>{
   if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
-  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode("first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
+  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode(isMobile?"third":"first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
   document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
  });
 }
