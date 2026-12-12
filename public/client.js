@@ -311,17 +311,19 @@ document.addEventListener("keydown",e=>{
   document.querySelector("#weaponLabel").textContent=weapon;
  }
 });
-document.addEventListener("mousedown",e=>{
- if(!joined||e.button!==0||!shopPanel.hidden)return;
+function performPrimaryAction(){
+ if(!joined||!shopPanel.hidden)return;
  const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);
  const hit=ray.intersectObjects(targets,true)[0];
- if(hit){
-  trainingScore+=10;credits+=5;
-  document.querySelector("#scoreLabel").textContent="SCORE: "+trainingScore;
-  document.querySelector("#credits").textContent=credits;
-  hit.object.material.color.setHex(0xe7c46b);
- }
-});
+ if(hit){trainingScore+=10;credits+=5;document.querySelector("#scoreLabel").textContent="SCORE: "+trainingScore;document.querySelector("#credits").textContent=credits;hit.object.material.color.setHex(0xe7c46b);}
+}
+document.addEventListener("mousedown",e=>{if(e.button===0)performPrimaryAction()});
+const mobileFireButton=document.querySelector("#mobileFireButton");
+mobileFireButton?.addEventListener("pointerdown",e=>{e.preventDefault();performPrimaryAction()});
+const mobileAimButton=document.querySelector("#mobileAimButton");
+mobileAimButton?.addEventListener("click",()=>{lookSensitivity=mobileAimButton.classList.toggle("active")?.0035:.006;mobileAimButton.textContent=mobileAimButton.classList.contains("active")?"AIM ON":"AIM";});
+let mobileCrouched=false;
+document.querySelector("#mobileCrouchButton")?.addEventListener("click",e=>{mobileCrouched=!mobileCrouched;e.currentTarget.classList.toggle("active",mobileCrouched);});
 
 function animate(t){
  requestAnimationFrame(animate);
@@ -350,8 +352,8 @@ function animate(t){
   if(!blocked(nx,playerZ))playerX=nx;
   if(!blocked(playerX,nz))playerZ=nz;
   own.position.set(playerX,playerY,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
-  if(cameraMode==="first"){camera.position.set(playerX,1.7+playerY,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
-  else{const target=new THREE.Vector3(playerX,1.35+playerY,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25+playerY,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
+  if(cameraMode==="first"){camera.position.set(playerX,(mobileCrouched?1.05:1.7)+playerY,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
+  else{const target=new THREE.Vector3(playerX,(mobileCrouched?0.9:1.35)+playerY,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25+playerY,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
   if(!bhopPractice&&t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}
    if(bhopPractice){document.querySelector("#speedLabel").textContent="SPEED: "+Math.round(practiceSpeed*10)/10;document.querySelector("#roomLabel").textContent="TIME: "+((performance.now()-practiceStart)/1000).toFixed(1)+"s";}
  }
