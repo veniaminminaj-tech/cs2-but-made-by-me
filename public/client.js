@@ -8,7 +8,8 @@ const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
 let playerX = 0, playerZ = 12, cameraMode = "first";
-let playerY=0, verticalVelocity=0, grounded=true, bhopEnabled=true, knifeEquipped=false;\nlet selectedSkin="urban",bhopPractice=false,practiceStart=0,practiceJumps=0,practiceSpeed=0;
+let playerY=0, verticalVelocity=0, grounded=true, bhopEnabled=true, knifeEquipped=false;
+let selectedSkin="urban",bhopPractice=false,practiceStart=0,practiceJumps=0,practiceSpeed=0;
 const isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const remote = new Map();
 const colliders = [];
@@ -241,7 +242,8 @@ canvas.addEventListener("pointermove",e=>{if(!lookTouch||e.pointerId!==lookTouch
 const stopLook=()=>{lookTouch=null};
 canvas.addEventListener("pointerup",stopLook);canvas.addEventListener("pointercancel",stopLook);
 
-let trainingScore=0, credits=500, weapon="Pulse Rifle";\nlet horizontalVelocity=new THREE.Vector3();
+let trainingScore=0, credits=500, weapon="Pulse Rifle";
+let horizontalVelocity=new THREE.Vector3();
 const targets=[];
 function addTrainingTarget(x,z){
  const g=new THREE.Group();
@@ -269,7 +271,8 @@ function startBhopPractice(){
  document.querySelector("#friendlyFire").parentElement.hidden=true;document.querySelector("#shopButton").hidden=true;document.querySelector("#chatForm").hidden=true;
 }
 document.querySelector("#bhopPracticeButton").addEventListener("click",startBhopPractice);
-\nconst shopPanel=document.querySelector("#shopPanel");
+
+const shopPanel=document.querySelector("#shopPanel");
 function showShop(){shopPanel.hidden=false;document.exitPointerLock?.()}
 function hideShop(){shopPanel.hidden=true}
 document.querySelector("#shopButton").addEventListener("click",showShop);
@@ -308,10 +311,20 @@ function animate(t){
  if(joined){
   const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   const side=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-  const speed=(grounded?7:8.5)*dt;
-  const dx=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
-  const dz=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;
-  if(keys.Space&&grounded){verticalVelocity=7.2;grounded=false;}
+  const inputLength=Math.hypot(forward,side)||1;
+  const moveX=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)/inputLength;
+  const moveZ=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)/inputLength;
+  let dx,dz;
+  if(bhopPractice){
+   const accel=grounded?24:10,friction=grounded?7:1.2;
+   if(forward||side){horizontalVelocity.x+=moveX*accel*dt;horizontalVelocity.z+=moveZ*accel*dt;}
+   else horizontalVelocity.multiplyScalar(Math.max(0,1-friction*dt));
+   const maxSpeed=grounded?9:13,hv=Math.hypot(horizontalVelocity.x,horizontalVelocity.z);
+   if(hv>maxSpeed)horizontalVelocity.multiplyScalar(maxSpeed/hv);
+   practiceSpeed=Math.hypot(horizontalVelocity.x,horizontalVelocity.z);
+   dx=horizontalVelocity.x*dt;dz=horizontalVelocity.z*dt;
+  }else{horizontalVelocity.set(moveX*(grounded?7:8.5),0,moveZ*(grounded?7:8.5));dx=horizontalVelocity.x*dt;dz=horizontalVelocity.z*dt;}
+  if(keys.Space&&grounded){verticalVelocity=bhopPractice?8.4:7.2;grounded=false;if(bhopPractice){practiceJumps++;document.querySelector("#scoreLabel").textContent="JUMPS: "+practiceJumps;}}
   verticalVelocity-=19*dt;playerY+=verticalVelocity*dt;if(playerY<=0){playerY=0;verticalVelocity=0;grounded=true;if(bhopPractice&&practiceSpeed>3){horizontalVelocity.multiplyScalar(1.08);}}
   const nx=THREE.MathUtils.clamp(playerX+dx,-46,46);
   const nz=THREE.MathUtils.clamp(playerZ+dz,-46,46);
@@ -321,7 +334,8 @@ function animate(t){
   own.position.set(playerX,playerY,playerZ);own.rotation.y=yaw;own.visible=cameraMode==="third";
   if(cameraMode==="first"){camera.position.set(playerX,1.7+playerY,playerZ);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);}
   else{const target=new THREE.Vector3(playerX,1.35+playerY,playerZ);const distance=5.2;camera.position.set(playerX+Math.sin(yaw)*distance,2.25+playerY,playerZ+Math.cos(yaw)*distance);camera.lookAt(target);}
-  if(!bhopPractice&&t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}\n   if(bhopPractice){document.querySelector("#speedLabel").textContent="SPEED: "+Math.round(practiceSpeed*10)/10;document.querySelector("#roomLabel").textContent="TIME: "+((performance.now()-practiceStart)/1000).toFixed(1)+"s";}
+  if(!bhopPractice&&t-lastSend>50){socket.emit("move",{x:playerX,z:playerZ,yaw});lastSend=t}
+   if(bhopPractice){document.querySelector("#speedLabel").textContent="SPEED: "+Math.round(practiceSpeed*10)/10;document.querySelector("#roomLabel").textContent="TIME: "+((performance.now()-practiceStart)/1000).toFixed(1)+"s";}
  }
  renderer.render(scene,camera);
 }
