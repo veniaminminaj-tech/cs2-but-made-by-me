@@ -80,6 +80,53 @@ canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
 document.addEventListener("keydown",e=>{keys[e.code]=true});
 document.addEventListener("keyup",e=>{keys[e.code]=false});
+
+let trainingScore=0, credits=500, weapon="Pulse Rifle";
+const targets=[];
+function addTrainingTarget(x,z){
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,4,8),new THREE.MeshStandardMaterial({color:0x65b7a4}));
+ torso.position.y=1;g.add(torso);
+ const plate=new THREE.Mesh(new THREE.CircleGeometry(.42,24),new THREE.MeshStandardMaterial({color:0xe6b45a,side:THREE.DoubleSide}));
+ plate.position.set(0,1.45,-.35);g.add(plate);g.position.set(x,0,z);scene.add(g);targets.push(g);
+}
+for(let i=0;i<5;i++)addTrainingTarget(-16+i*8,-30);
+const trainer=new THREE.Group();
+const trainerBody=new THREE.Mesh(new THREE.CapsuleGeometry(.4,.8,4,8),new THREE.MeshStandardMaterial({color:0xe3ad50}));
+trainerBody.position.y=1;trainer.add(trainerBody);trainer.position.set(0,0,27);scene.add(trainer);
+const shopPanel=document.querySelector("#shopPanel");
+function showShop(){shopPanel.hidden=false;document.exitPointerLock?.()}
+function hideShop(){shopPanel.hidden=true}
+document.querySelector("#shopButton").addEventListener("click",showShop);
+document.querySelector("#closeShop").addEventListener("click",hideShop);
+document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>{
+ const cost=Number(b.dataset.cost), item=b.dataset.buy;
+ if(credits<cost){document.querySelector("#shopMessage").textContent="Not enough credits";return}
+ credits-=cost;weapon=item;
+ document.querySelector("#credits").textContent=credits;
+ document.querySelector("#shopMessage").textContent=item+" equipped!";
+ document.querySelector("#weaponLabel").textContent=weapon;
+}));
+document.addEventListener("keydown",e=>{
+ if(e.code==="KeyE"&&joined&&camera.position.distanceTo(new THREE.Vector3(0,1.7,27))<6)showShop();
+ if(e.code==="Escape")hideShop();
+ if(["Digit1","Digit2","Digit3"].includes(e.code)){
+  weapon=["Pulse Rifle","Hand Cannon","Arcade Charge"][Number(e.code.slice(-1))-1];
+  document.querySelector("#weaponLabel").textContent=weapon;
+ }
+});
+document.addEventListener("mousedown",e=>{
+ if(!joined||e.button!==0||!shopPanel.hidden)return;
+ const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);
+ const hit=ray.intersectObjects(targets,true)[0];
+ if(hit){
+  trainingScore+=10;credits+=5;
+  document.querySelector("#scoreLabel").textContent="SCORE: "+trainingScore;
+  document.querySelector("#credits").textContent=credits;
+  hit.object.material.color.setHex(0xe7c46b);
+ }
+});
+
 function animate(t){
  requestAnimationFrame(animate);
  const dt=Math.min(.05,(t-(animate.last||t))/1000);animate.last=t;
