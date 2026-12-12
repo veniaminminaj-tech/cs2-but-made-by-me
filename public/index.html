@@ -24,7 +24,7 @@
     <section class="lobby-main">
       <header class="lobby-topbar">
         <div class="breadcrumb">HOME <span>/</span> <b>PLAY</b></div>
-        <div class="topbar-right"><span class="region-label"><i></i> GLOBAL REGION</span><span class="profile-chip"><span class="profile-avatar">OP</span><span>GUEST PLAYER<small>FREE ACCOUNT</small></span></span></div>
+        <div class="topbar-right"><button id="cosmeticShopButton" class="topbar-store">✦ COLLECTION / STORE</button><span class="region-label"><i></i> GLOBAL REGION</span><span class="profile-chip"><span class="profile-avatar">OP</span><span>GUEST PLAYER<small>FREE ACCOUNT</small></span></span></div>
       </header>
 
       <div class="lobby-content">
@@ -82,6 +82,16 @@
       </div>
     </section>
   </main>
+
+  <section id="cosmeticStore" class="cosmetic-store" hidden aria-label="Cosmetic store">
+    <div class="store-shell">
+      <header class="store-header"><div><span class="section-index">SHADOWLINE / COLLECTION</span><h2>OPERATOR CUSTOMIZATION</h2><p>Personalize your look. Every item is cosmetic.</p></div><div class="store-wallet">✦ <b id="storeCredits">500</b> CREDITS</div><button id="closeCosmeticStore" class="store-close" aria-label="Close store">×</button></header>
+      <div class="store-layout">
+        <div class="operator-preview"><div class="preview-grid"></div><div class="preview-platform"></div><div id="previewOperator" class="preview-operator urban-preview"><div class="preview-head"></div><div class="preview-body"><i></i><b></b></div><div class="preview-arm left"></div><div class="preview-arm right"></div><div class="preview-leg left"></div><div class="preview-leg right"></div></div><div class="preview-caption"><span>ACTIVE OPERATOR</span><b id="previewSkinName">URBAN</b></div></div>
+        <div class="store-catalog"><div class="store-tabs"><button class="store-tab active" data-store-tab="outfits">OUTFITS</button><button class="store-tab" data-store-tab="gloves">GLOVES</button><button class="store-tab" data-store-tab="badges">EMBLEMS</button><button class="store-tab" data-store-tab="effects">TRAILS</button></div><div id="storeItems" class="store-items"></div><p class="store-note">Items change appearance only and do not affect gameplay.</p></div>
+      </div>
+    </div>
+  </section>
 
   <section id="game" hidden>
     <canvas id="scene"></canvas>
