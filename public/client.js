@@ -214,7 +214,7 @@ function refreshHeldItems(){
 }
 cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileCameraButton").addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
-document.querySelector("#mobileShopButton").addEventListener("click",showShop);
+document.querySelector("#mobileShopButton").addEventListener("click",showShop);\ndocument.querySelector("#mobileItemButton").addEventListener("click",()=>{if(joined)equipKnife(!knifeEquipped)});
 document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first");if(e.code==="Digit4"&&joined)equipKnife(!knifeEquipped);if(e.code==="Space"&&joined)e.preventDefault()});
 canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
