@@ -193,15 +193,20 @@ socket.on("state",state=>{if(!joined)return;syncPlayers(state.players);document.
 socket.on("playerMoved",p=>{const obj=remote.get(p.id);if(obj){obj.position.set(p.x,0,p.z);obj.rotation.y=p.yaw}});
 socket.on("chat",m=>{const log=document.querySelector("#chatLog");const row=document.createElement("div");row.className="chatLine";row.textContent=(m.team===team?"[TEAM] ":"")+m.name+": "+m.text;log.append(row);while(log.children.length>5)log.firstChild.remove()});
 
-document.querySelector("#quickJoinButton").addEventListener("click",()=>joinMatch(true));
+document.querySelector("#createRoomButton").addEventListener("click",createRoom);\ndocument.querySelector("#quickJoinButton").addEventListener("click",()=>joinMatch(true));
 document.querySelector("#joinButton").addEventListener("click",()=>joinMatch(false));
+function enterRoom(result){
+ if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
+ joined=true;bhopPractice=false;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode(isMobile?"third":"first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);applySelectedSkin();document.querySelector("#modeLabel").textContent="MODE: ONLINE";document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
+ document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
+}
+function createRoom(){
+ errorBox.textContent="Creating room…";
+ socket.emit("createRoom",{name:document.querySelector("#playerName").value,map:document.querySelector("#createMap").value},enterRoom);
+}
 function joinMatch(quick){
  errorBox.textContent="Connecting…";
- socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},result=>{
-  if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
-  joined=true;bhopPractice=false;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;setCameraMode(isMobile?"third":"first");camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);applySelectedSkin();document.querySelector("#modeLabel").textContent="MODE: ONLINE";document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
-  document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
- });
+ socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},enterRoom);
 }
 document.querySelector("#leaveButton").addEventListener("click",()=>location.reload());
 document.querySelector("#friendlyFire").addEventListener("change",e=>socket.emit("setFriendlyFire",e.target.checked));
