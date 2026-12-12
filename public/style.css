@@ -16,3 +16,8 @@
 .skin-picker{margin-top:18px}.skin-title{font-size:10px;letter-spacing:1.5px;color:#aab7c7;font-weight:800;margin-bottom:8px}.skin-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.panel .skin-option{margin:0;padding:9px 5px;background:#202b38;border:1px solid #3b4b5e;color:#e8edf4;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px}.panel .skin-option.selected{border-color:#d49a42;background:#30313a}.skin-option small{font-size:8px;color:#aab7c7}.skin-swatch{display:block;width:34px;height:25px;border-radius:5px;border:1px solid #ffffff55}.skin-swatch.urban{background:linear-gradient(135deg,#c18a43 0 50%,#34434a 50%)}.skin-swatch.arctic{background:linear-gradient(135deg,#a8d8e8 0 50%,#e4edf2 50%)}.skin-swatch.ember{background:linear-gradient(135deg,#d45b35 0 50%,#38252b 50%)}.panel .practice-button{margin-top:10px;background:#283e4c;color:#dff7ff;border:1px solid #4b91a6}.panel .practice-button:hover{background:#34586a}
 #modeLabel{color:#70c8d6!important;font-weight:800}
 @media(max-width:650px){.skin-options{gap:5px}.panel{padding:22px}.panel .skin-option{padding:7px 3px}}
+
+#createRoomButton{background:linear-gradient(135deg,#c58b3d,#93612c);color:#fff;border:1px solid #e0b36d;font-weight:900}
+#createRoomButton:hover{filter:brightness(1.12)}
+select{width:100%;padding:12px;border:1px solid #3a4655;border-radius:8px;background:#141c26;color:#f0f4f8;font:inherit;margin-top:6px}
+@media(max-width:650px){select{font-size:16px}}
