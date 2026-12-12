@@ -31,7 +31,8 @@ vmBox(.19,.16,.3,gloveMat,-.43,-.38,-.62,.22);
 vmBox(.2,.07,.08,gloveTrim,-.43,-.31,-.57,.22);
 const rightGlove=vmBox(.2,.16,.3,gloveMat,.42,-.39,-.62,-.18);
 vmBox(.21,.07,.08,gloveTrim,.42,-.32,-.57,-.18);
-let firstPersonItem=makeHeldModel("Pulse Rifle");firstPersonItem.position.set(.43,-.34,-.72);viewModel.add(firstPersonItem);\nconst knifeGroup=new THREE.Group();viewModel.add(knifeGroup);
+let firstPersonItem=makeHeldModel("Pulse Rifle");firstPersonItem.position.set(.43,-.34,-.72);viewModel.add(firstPersonItem);
+const knifeGroup=new THREE.Group();viewModel.add(knifeGroup);
 const knifeHandle=new THREE.Mesh(new THREE.BoxGeometry(.12,.34,.13),handleMat);knifeHandle.position.set(.48,-.35,-.72);knifeHandle.rotation.z=-.22;knifeGroup.add(knifeHandle);
 const guard=new THREE.Mesh(new THREE.BoxGeometry(.27,.055,.13),gloveTrim);guard.position.set(.48,-.16,-.72);guard.rotation.z=-.22;knifeGroup.add(guard);
 const blade=new THREE.Mesh(new THREE.BufferGeometry(),bladeMat);
@@ -214,7 +215,8 @@ function refreshHeldItems(){
 }
 cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
 document.querySelector("#mobileCameraButton").addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
-document.querySelector("#mobileShopButton").addEventListener("click",showShop);\ndocument.querySelector("#mobileItemButton").addEventListener("click",()=>{if(joined)equipKnife(!knifeEquipped)});
+document.querySelector("#mobileShopButton").addEventListener("click",showShop);
+document.querySelector("#mobileItemButton").addEventListener("click",()=>{if(joined)equipKnife(!knifeEquipped)});
 document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first");if(e.code==="Digit4"&&joined)equipKnife(!knifeEquipped);if(e.code==="Space"&&joined)e.preventDefault()});
 canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
