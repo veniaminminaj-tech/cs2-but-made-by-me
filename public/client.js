@@ -319,7 +319,7 @@ function animate(t){
    const accel=grounded?24:10,friction=grounded?7:1.2;
    if(forward||side){horizontalVelocity.x+=moveX*accel*dt;horizontalVelocity.z+=moveZ*accel*dt;}
    else horizontalVelocity.multiplyScalar(Math.max(0,1-friction*dt));
-   const maxSpeed=grounded?9:13,hv=Math.hypot(horizontalVelocity.x,horizontalVelocity.z);
+   const maxSpeed=13,hv=Math.hypot(horizontalVelocity.x,horizontalVelocity.z);
    if(hv>maxSpeed)horizontalVelocity.multiplyScalar(maxSpeed/hv);
    practiceSpeed=Math.hypot(horizontalVelocity.x,horizontalVelocity.z);
    dx=horizontalVelocity.x*dt;dz=horizontalVelocity.z*dt;
