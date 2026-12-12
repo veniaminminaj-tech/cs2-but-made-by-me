@@ -193,7 +193,8 @@ socket.on("state",state=>{if(!joined)return;syncPlayers(state.players);document.
 socket.on("playerMoved",p=>{const obj=remote.get(p.id);if(obj){obj.position.set(p.x,0,p.z);obj.rotation.y=p.yaw}});
 socket.on("chat",m=>{const log=document.querySelector("#chatLog");const row=document.createElement("div");row.className="chatLine";row.textContent=(m.team===team?"[TEAM] ":"")+m.name+": "+m.text;log.append(row);while(log.children.length>5)log.firstChild.remove()});
 
-document.querySelector("#createRoomButton").addEventListener("click",createRoom);\ndocument.querySelector("#quickJoinButton").addEventListener("click",()=>joinMatch(true));
+document.querySelector("#createRoomButton").addEventListener("click",createRoom);
+document.querySelector("#quickJoinButton").addEventListener("click",()=>joinMatch(true));
 document.querySelector("#joinButton").addEventListener("click",()=>joinMatch(false));
 function enterRoom(result){
  if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
