@@ -160,3 +160,52 @@ body{background:#080d12}
 .lobby-footer{border-top-color:#9bb6aa25}
 @media(max-width:900px){.lobby-shell{grid-template-columns:62px minmax(0,1fr)}.lobby-sidebar{padding:18px 6px}.side-link.active{margin-top:48px}.lobby-main:before{left:62px}.hero-art{right:2%;opacity:.65}}
 @media(max-width:650px){.lobby-shell{display:block}.lobby-sidebar{height:48px;min-height:48px;justify-content:flex-start;padding:0 12px}.brand-mark{justify-content:flex-start}.brand-mark>span:last-child{display:flex}.side-link.active{display:none}.lobby-main:before{inset:48px 0 0}.lobby-topbar{height:42px}.lobby-content{padding:10px 10px 18px}.hero-banner{min-height:185px;padding:20px 16px}.hero-copy h1{font-size:34px}.hero-art{right:-52px;width:190px;height:190px;opacity:.35}.ring-one{width:165px;height:165px}.ring-two{width:120px;height:120px}.art-core{width:58px;height:58px;font-size:34px}.mode-grid{grid-template-columns:1fr;gap:8px}.mode-card{min-height:122px}.setup-grid{grid-template-columns:1fr}.setup-fields{grid-template-columns:1fr}.lobby-footer{font-size:7px}}
+
+/* Cosmetic collection and store */
+.topbar-store{width:auto;margin:0;padding:9px 13px;background:#a5e65d16;border:1px solid #a5e65d66;color:#b9f27d;font-size:9px;font-weight:900;letter-spacing:1px}
+.topbar-store:hover{background:#a5e65d2b}
+.cosmetic-store{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:18px;background:#03080bdc;backdrop-filter:blur(12px)}
+.cosmetic-store[hidden]{display:none}
+.store-shell{width:min(1050px,100%);max-height:min(760px,94vh);overflow:auto;background:linear-gradient(135deg,#111d22,#0a1218);border:1px solid #78917e66;box-shadow:0 28px 90px #000b}
+.store-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-bottom:1px solid #ffffff19}
+.store-header h2{margin:5px 0;font-size:clamp(18px,3vw,27px);letter-spacing:1px}
+.store-header p{margin:0;color:#899b9a;font-size:11px}
+.store-wallet{padding:10px 13px;border:1px solid #a5e65d55;background:#a5e65d12;color:#b8ef7b;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.store-wallet b{font-size:16px}
+.store-close{width:34px;height:34px;margin:0;padding:0;background:#ffffff0c;border:1px solid #ffffff2b;color:#e9f0e9;font-size:22px}
+.store-layout{display:grid;grid-template-columns:.9fr 1.1fr;min-height:440px}
+.operator-preview{position:relative;display:grid;place-items:center;min-height:420px;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#30483d 0%,#152720 38%,#0b151a 76%);border-right:1px solid #ffffff19}
+.preview-grid{position:absolute;inset:0;opacity:.24;background:linear-gradient(#8ed46d22 1px,transparent 1px),linear-gradient(90deg,#8ed46d22 1px,transparent 1px);background-size:30px 30px;transform:perspective(280px) rotateX(58deg) scale(1.5) translateY(30%)}
+.preview-platform{position:absolute;bottom:75px;width:230px;height:48px;border:1px solid #a5e65d55;border-radius:50%;background:#a5e65d14;box-shadow:0 0 40px #a5e65d22}
+.preview-operator{position:relative;width:150px;height:270px;filter:drop-shadow(0 18px 16px #0008);transform:translateY(8px)}
+.preview-head{position:absolute;left:55px;top:15px;width:42px;height:48px;border-radius:13px 13px 9px 9px;background:linear-gradient(90deg,#9c765a,#d2a17c 55%,#8d684e);border-top:13px solid #1b2928}
+.preview-body{position:absolute;left:36px;top:67px;width:80px;height:105px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#263a34,#65756a 50%,#263a34);border-top:12px solid #a5e65d}
+.preview-body i,.preview-body b{position:absolute;top:24px;width:23px;height:25px;background:#182521;border:2px solid #8eab87}
+.preview-body i{left:10px}.preview-body b{right:10px}
+.preview-arm{position:absolute;top:78px;width:27px;height:105px;border-radius:10px;background:linear-gradient(90deg,#273b35,#718073,#273b35)}
+.preview-arm.left{left:13px;transform:rotate(9deg)}.preview-arm.right{right:13px;transform:rotate(-9deg)}
+.preview-leg{position:absolute;top:163px;width:34px;height:95px;border-radius:5px;background:linear-gradient(90deg,#1b2928,#485750,#1b2928)}
+.preview-leg.left{left:40px;transform:rotate(2deg)}.preview-leg.right{right:40px;transform:rotate(-2deg)}
+.preview-operator.arctic-preview .preview-body{background:linear-gradient(90deg,#718b98,#d0e0e4 50%,#718b98);border-color:#8ed9f2}
+.preview-operator.arctic-preview .preview-leg,.preview-operator.arctic-preview .preview-arm{background:linear-gradient(90deg,#687f89,#c3d1d5,#687f89)}
+.preview-operator.ember-preview .preview-body{background:linear-gradient(90deg,#542c29,#b85c40 50%,#542c29);border-color:#e5a04e}
+.preview-operator.ember-preview .preview-leg,.preview-operator.ember-preview .preview-arm{background:linear-gradient(90deg,#382629,#895044,#382629)}
+.preview-caption{position:absolute;left:20px;right:20px;bottom:17px;display:flex;justify-content:space-between;color:#8fa39a;font-size:8px;letter-spacing:1.5px}
+.preview-caption b{color:#b8ef7b}
+.store-catalog{padding:20px 22px}
+.store-tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid #ffffff1b;padding-bottom:12px}
+.store-tab{width:auto;margin:0;padding:9px 11px;background:transparent;border:1px solid transparent;color:#8fa09b;font-size:9px;letter-spacing:1px}
+.store-tab.active{background:#a5e65d16;border-color:#a5e65d66;color:#b9f27d}
+.store-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:15px}
+.store-item{min-width:0;padding:12px;background:#111e22;border:1px solid #344a45}
+.store-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.store-item-icon{display:grid;place-items:center;width:43px;height:43px;background:#a5e65d12;border:1px solid #a5e65d44;color:#b8ef7b;font-size:21px}
+.store-rarity{color:#8ed7a4;font-size:7px;font-weight:900;letter-spacing:1px}
+.store-item h3{margin:10px 0 3px;font-size:11px;letter-spacing:.7px}
+.store-item p{min-height:26px;margin:0;color:#83958f;font-size:9px}
+.store-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.store-price{color:#b9ef7d;font-size:10px;font-weight:900}
+.store-item button{width:auto;margin:0;padding:7px 10px;background:#a5e65d;color:#14200f;font-size:8px}
+.store-item button.owned{background:#253932;border:1px solid #4b765d;color:#a9c9b0}
+.store-note{margin:15px 0 0;color:#62786e;font-size:9px}
+@media(max-width:700px){.cosmetic-store{padding:6px}.store-shell{max-height:98vh}.store-header{padding:15px}.store-layout{grid-template-columns:1fr}.operator-preview{min-height:270px;border-right:0;border-bottom:1px solid #ffffff19}.preview-operator{transform:scale(.78) translateY(8px);transform-origin:center}.preview-platform{bottom:48px}.store-catalog{padding:14px}.store-tabs{gap:2px}.store-tab{padding:8px 7px;font-size:8px}.store-items{gap:7px}.store-item{padding:9px}.store-wallet{font-size:8px;padding:8px}.store-wallet b{font-size:13px}}
