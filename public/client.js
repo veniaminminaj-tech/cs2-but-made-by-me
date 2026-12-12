@@ -204,7 +204,7 @@ document.querySelector("#chatForm").addEventListener("submit",e=>{e.preventDefau
 
 const cameraModeButton=document.querySelector("#cameraModeButton");
 function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";viewModel.visible=mode==="first";if(mode==="third")document.exitPointerLock?.();}
-function equipKnife(on){knifeEquipped=on;knifeGroup.visible=on;document.querySelector("#weaponLabel").textContent=on?"TACTICAL KNIFE":weapon;refreshHeldItems();}
+function equipKnife(on){knifeEquipped=on;knifeGroup.visible=false;document.querySelector("#weaponLabel").textContent=on?"TACTICAL KNIFE":weapon;refreshHeldItems();}
 function refreshHeldItems(){
  const kind=knifeEquipped?"TACTICAL KNIFE":weapon;
  if(firstPersonItem?.parent)firstPersonItem.parent.remove(firstPersonItem);
