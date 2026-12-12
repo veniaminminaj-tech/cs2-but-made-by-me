@@ -16,6 +16,8 @@ const MAX_PLAYERS = 10;
 const TICK_RATE = 20;
 const ARENA_LIMIT = 48;
 const rooms = new Map();
+const MAPS = ["Dust District", "Harbor", "Neon Yard", "Old Town", "Foundry"];
+let mapCursor = 0;
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, service: "shadowline-arena" }));
@@ -26,6 +28,7 @@ function roomFor(code) {
       code,
       players: new Map(),
       settings: { friendlyFire: false, mode: "TDM", maxPlayers: MAX_PLAYERS },
+      map: MAPS[mapCursor++ % MAPS.length],
       createdAt: Date.now()
     });
   }
@@ -36,6 +39,7 @@ function publicState(room) {
   return {
     code: room.code,
     settings: room.settings,
+    map: room.map,
     players: [...room.players.values()].map(({ id, name, team, x, z, yaw, ready }) =>
       ({ id, name, team, x, z, yaw, ready }))
   };
@@ -50,9 +54,8 @@ function cleanName(value) {
 }
 
 io.on("connection", (socket) => {
-  socket.on("join", ({ roomCode, name } = {}, reply = () => {}) => {
-    const code = String(roomCode || "PUBLIC").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12) || "PUBLIC";
-    const room = roomFor(code);
+  function addPlayer(socket, room, name, reply) {
+    const code = room.code;
     if (room.players.size >= room.settings.maxPlayers) return reply({ ok: false, error: "Room is full" });
 
     const teamA = [...room.players.values()].filter(p => p.team === "A").length;
@@ -73,6 +76,17 @@ io.on("connection", (socket) => {
     room.players.set(socket.id, player);
     reply({ ok: true, id: socket.id, roomCode: code, state: publicState(room) });
     sendRoom(room);
+  }
+
+  socket.on("join", ({ roomCode, name } = {}, reply = () => {}) => {
+    const code = String(roomCode || "PUBLIC").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 12) || "PUBLIC";
+    addPlayer(socket, roomFor(code), name, reply);
+  });
+
+  socket.on("quickJoin", ({ name } = {}, reply = () => {}) => {
+    let room = [...rooms.values()].filter(r => r.code !== "TRAINING" && r.players.size < r.settings.maxPlayers).sort((a,b) => b.players.size - a.players.size)[0];
+    if (!room) room = roomFor("MATCH-" + Math.random().toString(36).slice(2,7).toUpperCase());
+    addPlayer(socket, room, name, reply);
   });
 
   socket.on("move", (input = {}) => {
