@@ -3,23 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10151d">
+  <meta name="theme-color" content="#090d13">
   <title>Shadowline Arena</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/client.js"></script>
 </head>
 <body>
-  <main id="menu" class="panel">
-    <div class="eyebrow">TACTICAL MULTIPLAYER</div>
-    <h1>SHADOWLINE <span>ARENA</span></h1>
-    <p class="muted">Enter an online room and play with your team.</p>
-    <label>PLAYER NAME<input id="playerName" maxlength="16" value="Operator"></label>
-    <label>ROOM CODE<input id="roomCode" maxlength="12" value="PUBLIC"></label><label>MAP FOR NEW ROOM<select id="createMap"><option>Dust District</option><option>Harbor</option><option>Neon Yard</option><option>Old Town</option><option>Foundry</option></select></label><div class="skin-picker"><div class="skin-title">FREE OPERATOR SKINS</div><div class="skin-options"><button type="button" class="skin-option selected" data-skin="urban"><i class="skin-swatch urban"></i><span>URBAN</span><small>FREE</small></button><button type="button" class="skin-option" data-skin="arctic"><i class="skin-swatch arctic"></i><span>ARCTIC</span><small>FREE</small></button><button type="button" class="skin-option" data-skin="ember"><i class="skin-swatch ember"></i><span>EMBER</span><small>FREE</small></button></div></div>
-    <button id="createRoomButton" class="create-button">CREATE ROOM</button><button id="quickJoinButton">QUICK JOIN</button><button id="joinButton" class="secondary">JOIN BY ROOM CODE</button><button id="bhopPracticeButton" class="practice-button">BHOP PRACTICE</button>
-    <p id="error" class="error"></p>
-    <p class="hint">WASD move · Mouse look · Esc unlock mouse</p>
+  <main id="menu" class="lobby-shell">
+    <aside class="lobby-sidebar">
+      <a class="brand-mark" href="#" aria-label="Shadowline Arena home"><span class="brand-symbol">S</span><span>SHADOWLINE<small>ARENA</small></span></a>
+      <div class="side-caption">MAIN MENU</div>
+      <div class="side-link active"><span class="side-icon">◈</span> PLAY <span class="side-live"></span></div>
+      <div class="side-link"><span class="side-icon">▦</span> SERVERS <small>ROOMS</small></div>
+      <div class="side-link"><span class="side-icon">◇</span> COLLECTION</div>
+      <div class="side-link"><span class="side-icon">◷</span> STATS</div>
+      <div class="sidebar-bottom"><div class="online-indicator"><i></i> SYSTEM ONLINE</div><div class="version-label">SHADOWLINE BUILD 0.1</div></div>
+    </aside>
+
+    <section class="lobby-main">
+      <header class="lobby-topbar">
+        <div class="breadcrumb">HOME <span>/</span> <b>PLAY</b></div>
+        <div class="topbar-right"><span class="region-label"><i></i> GLOBAL REGION</span><span class="profile-chip"><span class="profile-avatar">OP</span><span>GUEST PLAYER<small>FREE ACCOUNT</small></span></span></div>
+      </header>
+
+      <div class="lobby-content">
+        <section class="hero-banner">
+          <div class="hero-copy">
+            <div class="hero-kicker"><i></i> MULTIPLAYER ARENA</div>
+            <h1>ENTER THE<br><span>ARENA.</span></h1>
+            <p>Find your match. Choose your map. Play together.</p>
+            <div class="hero-meta"><span><b>05</b> MAPS</span><span><b>03</b> FREE SKINS</span><span><b>10</b> PLAYERS / ROOM</span></div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="art-ring ring-one"></div><div class="art-ring ring-two"></div><div class="art-cross"></div><div class="art-core">S</div><div class="art-coordinate">51° 04' 12"N<br>ARENA NETWORK</div></div>
+          <div class="hero-tag">SEASON <b>01</b></div>
+        </section>
+
+        <div class="section-heading"><div><span class="section-index">01 / GAME MODE</span><h2>Choose how to play</h2></div><span class="section-note">SELECT AN EXPERIENCE</span></div>
+        <section class="mode-grid">
+          <article class="mode-card featured-mode">
+            <div class="mode-card-top"><span class="mode-icon">▶</span><span class="mode-status">AVAILABLE</span></div>
+            <div><h3>QUICK PLAY</h3><p>Jump into an available online room.</p></div>
+            <button id="quickJoinButton" class="mode-action">FIND A MATCH <span>↗</span></button>
+          </article>
+          <article class="mode-card">
+            <div class="mode-card-top"><span class="mode-icon">＋</span><span class="mode-status">CUSTOM ROOM</span></div>
+            <div><h3>CREATE ROOM</h3><p>Start a room and pick the arena.</p></div>
+            <button id="createRoomButton" class="mode-action">CREATE ROOM <span>↗</span></button>
+          </article>
+          <article class="mode-card practice-mode">
+            <div class="mode-card-top"><span class="mode-icon">⌁</span><span class="mode-status">SOLO</span></div>
+            <div><h3>PRACTICE</h3><p>Train movement in a solo course.</p></div>
+            <button id="bhopPracticeButton" class="mode-action">START PRACTICE <span>↗</span></button>
+          </article>
+        </section>
+
+        <section class="setup-grid">
+          <div class="setup-panel">
+            <div class="section-heading compact"><div><span class="section-index">02 / YOUR SESSION</span><h2>Player setup</h2></div></div>
+            <div class="setup-fields">
+              <label>PLAYER NAME<input id="playerName" maxlength="16" value="Operator" placeholder="Enter nickname"></label>
+              <label>JOIN WITH ROOM CODE<div class="join-code-row"><input id="roomCode" maxlength="12" value="PUBLIC" placeholder="ROOM CODE"><button id="joinButton" class="join-code-button">JOIN ↗</button></div></label>
+            </div>
+            <label class="map-field">ARENA FOR NEW ROOM<select id="createMap"><option>Dust District</option><option>Harbor</option><option>Neon Yard</option><option>Old Town</option><option>Foundry</option></select></label>
+          </div>
+          <div class="setup-panel skin-panel">
+            <div class="section-heading compact"><div><span class="section-index">03 / APPEARANCE</span><h2>Choose your style</h2></div></div>
+            <div class="skin-options">
+              <button type="button" class="skin-option selected" data-skin="urban"><i class="skin-swatch urban"></i><span>URBAN</span><small>FREE</small></button>
+              <button type="button" class="skin-option" data-skin="arctic"><i class="skin-swatch arctic"></i><span>ARCTIC</span><small>FREE</small></button>
+              <button type="button" class="skin-option" data-skin="ember"><i class="skin-swatch ember"></i><span>EMBER</span><small>FREE</small></button>
+            </div>
+            <p class="skin-footnote">COSMETIC SELECTION · NO COST</p>
+          </div>
+        </section>
+        <p id="error" class="error lobby-error" role="status"></p>
+        <footer class="lobby-footer"><span>SHADOWLINE ARENA <b>© 2026</b></span><span>WASD MOVE <i>·</i> MOUSE LOOK <i>·</i> ESC UNLOCK MOUSE</span><span>BUILT FOR THE ARENA</span></footer>
+      </div>
+    </section>
   </main>
+
   <section id="game" hidden>
     <canvas id="scene"></canvas>
     <header class="hud">
@@ -37,11 +100,10 @@
       <div class="mobile-actions"><button id="mobileCameraButton">CAMERA</button><button id="mobileItemButton">ITEM</button><button id="mobileShopButton">SHOP</button><button data-move="Space" aria-label="Jump">JUMP</button></div>
       <div class="look-hint">DRAG THE SCREEN TO LOOK AROUND</div>
     </div>
-    <form id="chatForm" class="chat">
-      <div id="chatLog"></div>
-      <input id="chatInput" maxlength="180" placeholder="Team chat…">
-    </form>
-    <div class="game-tools"><span id="weaponLabel">Pulse Rifle</span><span id="scoreLabel">SCORE: 0</span><span id="speedLabel">SPEED: 0</span><span>CREDITS: <b id="credits">500</b></span><button id="shopButton" class="small">SHOP [E]</button></div><section id="shopPanel" class="shop" hidden><h2>TRAINING SHOP</h2><p>Choose an arcade loadout.</p><button data-buy="Pulse Rifle" data-cost="0">Pulse Rifle · FREE</button><button data-buy="Hand Cannon" data-cost="150">Hand Cannon · 150</button><button data-buy="Arcade Charge" data-cost="200">Arcade Charge · 200</button><p id="shopMessage"></p><button id="closeShop" class="small">CLOSE</button></section><div class="bottom-hint">W A S D — MOVE &nbsp; • &nbsp; MOUSE — LOOK &nbsp; • &nbsp; V — SWITCH CAMERA &nbsp; • &nbsp; 4 — KNIFE &nbsp; • &nbsp; SPACE — BHOP</div>
+    <form id="chatForm" class="chat"><div id="chatLog"></div><input id="chatInput" maxlength="180" placeholder="Team chat…"></form>
+    <div class="game-tools"><span id="weaponLabel">Pulse Rifle</span><span id="scoreLabel">SCORE: 0</span><span id="speedLabel">SPEED: 0</span><span>CREDITS: <b id="credits">500</b></span><button id="shopButton" class="small">SHOP [E]</button></div>
+    <section id="shopPanel" class="shop" hidden><h2>TRAINING SHOP</h2><p>Choose an arcade loadout.</p><button data-buy="Pulse Rifle" data-cost="0">Pulse Rifle · FREE</button><button data-buy="Hand Cannon" data-cost="150">Hand Cannon · 150</button><button data-buy="Arcade Charge" data-cost="200">Arcade Charge · 200</button><p id="shopMessage"></p><button id="closeShop" class="small">CLOSE</button></section>
+    <div class="bottom-hint">W A S D — MOVE &nbsp; • &nbsp; MOUSE — LOOK &nbsp; • &nbsp; V — SWITCH CAMERA &nbsp; • &nbsp; SPACE — BHOP</div>
   </section>
 </body>
 </html>
