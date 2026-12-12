@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <title>Shadowline Arena</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/client.js"></script>
+</head>
+<body>
+  <main id="menu" class="panel">
+    <div class="eyebrow">TACTICAL MULTIPLAYER</div>
+    <h1>SHADOWLINE <span>ARENA</span></h1>
+    <p class="muted">Enter an online room and play with your team.</p>
+    <label>PLAYER NAME<input id="playerName" maxlength="16" value="Operator"></label>
+    <label>ROOM CODE<input id="roomCode" maxlength="12" value="PUBLIC"></label>
+    <button id="joinButton">JOIN MATCH</button>
+    <p id="error" class="error"></p>
+    <p class="hint">WASD move · Mouse look · Esc unlock mouse</p>
+  </main>
+  <section id="game" hidden>
+    <canvas id="scene"></canvas>
+    <header class="hud">
+      <strong>SHADOWLINE <span>ARENA</span></strong>
+      <div id="roomLabel">ROOM: —</div>
+      <div id="teamLabel">TEAM: —</div>
+      <label class="toggle"><input id="friendlyFire" type="checkbox"> Friendly fire</label>
+      <button id="leaveButton" class="small">LEAVE</button>
+    </header>
+    <aside class="roster"><b>PLAYERS</b><div id="players"></div></aside>
+    <div id="crosshair">+</div>
+    <form id="chatForm" class="chat">
+      <div id="chatLog"></div>
+      <input id="chatInput" maxlength="180" placeholder="Team chat…">
+    </form>
+    <div class="bottom-hint">W A S D — MOVE &nbsp; • &nbsp; MOUSE — LOOK &nbsp; • &nbsp; CLICK — LOCK CURSOR</div>
+  </section>
+</body>
+</html>
