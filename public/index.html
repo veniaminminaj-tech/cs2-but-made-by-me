@@ -31,6 +31,12 @@
     </header>
     <aside class="roster"><b>PLAYERS</b><div id="players"></div></aside>
     <div id="crosshair">+</div>
+    <div id="deviceLabel" class="device-label">PC MODE</div>
+    <div id="mobileControls" class="mobile-controls" hidden>
+      <div class="move-pad"><button data-move="KeyW" aria-label="Move forward">▲</button><div><button data-move="KeyA" aria-label="Move left">◀</button><button data-move="KeyS" aria-label="Move backward">▼</button><button data-move="KeyD" aria-label="Move right">▶</button></div></div>
+      <div class="mobile-actions"><button id="mobileCameraButton">CAMERA</button><button id="mobileShopButton">SHOP</button></div>
+      <div class="look-hint">DRAG THE SCREEN TO LOOK AROUND</div>
+    </div>
     <form id="chatForm" class="chat">
       <div id="chatLog"></div>
       <input id="chatInput" maxlength="180" placeholder="Team chat…">
