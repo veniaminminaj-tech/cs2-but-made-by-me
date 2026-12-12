@@ -173,6 +173,8 @@ document.querySelector("#chatForm").addEventListener("submit",e=>{e.preventDefau
 const cameraModeButton=document.querySelector("#cameraModeButton");
 function setCameraMode(mode){cameraMode=mode;cameraModeButton.textContent=mode==="first"?"VIEW: FIRST PERSON":"VIEW: THIRD PERSON";document.querySelector("#crosshair").hidden=mode!=="first";if(mode==="third")document.exitPointerLock?.();}
 cameraModeButton.addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
+document.querySelector("#mobileCameraButton").addEventListener("click",()=>setCameraMode(cameraMode==="first"?"third":"first"));
+document.querySelector("#mobileShopButton").addEventListener("click",showShop);
 document.addEventListener("keydown",e=>{if(e.code==="KeyV"&&joined)setCameraMode(cameraMode==="first"?"third":"first")});
 canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
