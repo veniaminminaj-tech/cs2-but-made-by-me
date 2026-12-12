@@ -8,6 +8,7 @@ const canvas = document.querySelector("#scene");
 let joined = false, myId = null, roomCode = "PUBLIC", team = "A";
 let yaw = 0, pitch = 0, keys = {}, lastSend = 0;
 let playerX = 0, playerZ = 12, cameraMode = "first";
+const isMobile = window.matchMedia("(pointer: coarse)").matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const remote = new Map();
 const colliders = [];
 
@@ -161,7 +162,7 @@ function joinMatch(quick){
  errorBox.textContent="Connecting…";
  socket.emit(quick?"quickJoin":"join",{name:document.querySelector("#playerName").value,roomCode:document.querySelector("#roomCode").value},result=>{
   if(!result?.ok){errorBox.textContent=result?.error||"Could not join room";return}
-  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;camera.position.set(playerX,1.7,playerZ);buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
+  joined=true;myId=result.id;roomCode=result.roomCode;playerX=0;playerZ=12;camera.position.set(playerX,1.7,playerZ);if(isMobile)setCameraMode("third");buildMap(result.state.map);document.querySelector("#mapLabel").textContent="MAP: "+result.state.map;menu.hidden=true;game.hidden=false;
   document.querySelector("#roomLabel").textContent="ROOM: "+roomCode;syncPlayers(result.state.players);
  });
 }
@@ -177,6 +178,21 @@ canvas.addEventListener("click",()=>{if(joined)canvas.requestPointerLock()});
 document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
 document.addEventListener("keydown",e=>{keys[e.code]=true});
 document.addEventListener("keyup",e=>{keys[e.code]=false});
+const mobileControls=document.querySelector("#mobileControls");
+if(isMobile){document.body.classList.add("mobile-device");mobileControls.hidden=false;document.querySelector("#deviceLabel").textContent="MOBILE MODE";}
+else{document.body.classList.add("desktop-device");document.querySelector("#deviceLabel").textContent="PC MODE";}
+document.querySelectorAll("[data-move]").forEach(button=>{
+ const code=button.dataset.move;
+ const down=e=>{e.preventDefault();keys[code]=true;button.setPointerCapture?.(e.pointerId)};
+ const up=e=>{e.preventDefault();keys[code]=false};
+ button.addEventListener("pointerdown",down);button.addEventListener("pointerup",up);
+ button.addEventListener("pointercancel",up);button.addEventListener("lostpointercapture",up);
+});
+let lookTouch=null;
+canvas.addEventListener("pointerdown",e=>{if(isMobile&&joined&&e.pointerType==="touch"&&!e.target.closest("button")){lookTouch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)}});
+canvas.addEventListener("pointermove",e=>{if(!lookTouch||e.pointerId!==lookTouch.id)return;const dx=e.clientX-lookTouch.x,dy=e.clientY-lookTouch.y;lookTouch.x=e.clientX;lookTouch.y=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.0,Math.min(1.0,pitch-dy*.006))});
+const stopLook=()=>{lookTouch=null};
+canvas.addEventListener("pointerup",stopLook);canvas.addEventListener("pointercancel",stopLook);
 
 let trainingScore=0, credits=500, weapon="Pulse Rifle";
 const targets=[];
